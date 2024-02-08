@@ -26,7 +26,14 @@ public class Grid implements Resettable {
   private Location[][] grid;
 
   /**
+   * The number of ships in this grid
+   */
+  private int numShips;
+
+  /**
    * Default Constructor
+   * 
+   * TODO(merritt) make this configurable eventually?
    */
   public Grid() {
     this.grid = new Location[MAX_ROWS][MAX_COLS];
@@ -66,6 +73,7 @@ public class Grid implements Resettable {
       for (int i = 0; i < len; i++) {
         setShip(headRow, headCol + i, ship.getID());
       }
+      this.numShips++;
     } else { // vertical, only row number (X) changes
       // check that ship will be within bounds
       if (headRow + len > MAX_ROWS) {
@@ -82,6 +90,7 @@ public class Grid implements Resettable {
       for (int i = 0; i < len; i++) {
         setShip(headRow + i, headCol, ship.getID());
       }
+      this.numShips++;
     }
   }
 
@@ -112,7 +121,7 @@ public class Grid implements Resettable {
     int col = c.getGridCol();
 
     if (!withinBounds(row, col)) {
-      throw new LocationOutOfBoundsException("Out Location out of bounds!");
+      throw new LocationOutOfBoundsException("Location out of bounds!");
     }
 
     // check if Location has already been guessed
@@ -191,7 +200,6 @@ public class Grid implements Resettable {
   }
 
   public void showShips() {
-    System.out.println(" ====== Your Board ====== ");
     System.out.print("   ");
     for (int i = 0; i < MAX_COLS; i++) {
       System.out.print((char) (i + 65) + " ");
@@ -228,6 +236,20 @@ public class Grid implements Resettable {
       throw new LocationOutOfBoundsException("Coordinate out of bounds!");
     else
       return grid[c.getGridRow()][c.getGridCol()];
+  }
+
+  /**
+   * @return the underlying 2D array of Locations for this grid
+   */
+  public Location[][] data() {
+    return this.grid;
+  }
+
+  /**
+   * @return the numShips
+   */
+  public int getNumShips() {
+    return this.numShips;
   }
 
   /**

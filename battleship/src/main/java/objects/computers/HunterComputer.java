@@ -8,7 +8,7 @@ import objects.Coordinate;
 import objects.Location;
 
 public class HunterComputer extends Computer {
-  private enum AttackDirection {
+  public enum AttackDirection {
     VERTICAL, HORIZONTAL, UNSET
   }
 
@@ -54,7 +54,7 @@ public class HunterComputer extends Computer {
       // if new hit is next to previous hit, we know the direction of the ship and can
       // narrow down our search for the next Coordinate that has a Ship
       if (prevHit != null) {
-        this.attackDirection = translateDirection(nextGuess.Neighbor(prevHit));
+        this.attackDirection = translateDirection(nextGuess.neighbors(prevHit));
         this.trimGuesses();
        // System.out.println("attack dir: " + this.attackDirection); TODO debug
       }
@@ -119,7 +119,7 @@ public class HunterComputer extends Computer {
     for (Coordinate coord : temp) {
       // check if the Coordinate will be a valid guess, remove it if it is not
       try {
-        this.opponent.GetPlayerGrid().PeekLocation(coord);
+        this.opponent.getPlayerGrid().PeekLocation(coord);
 
         // if passed through try-catch, must be valid coordiante
         this.nextGuesses.push(coord);
@@ -130,7 +130,7 @@ public class HunterComputer extends Computer {
         // made against a different ship! We'll wan't to look around that hit too to
         // make sure
         try {
-          if (this.opponent.GetPlayerGrid().at(coord).getStatus() == Location.Status.HIT && !coord.equals(this.prevHit))
+          if (this.opponent.getPlayerGrid().at(coord).getStatus() == Location.Status.HIT && !coord.equals(this.prevHit))
             LookAround(coord);
         } catch (LocationOutOfBoundsException e2) {
         }
@@ -146,10 +146,18 @@ public class HunterComputer extends Computer {
 
     for (Coordinate c : this.nextGuesses) {
       // remove any coordinates that aren't in the attack direction
-      if (translateDirection(c.Neighbor(this.prevHit)) != this.attackDirection) {
+      if (translateDirection(c.neighbors(this.prevHit)) != this.attackDirection) {
         nextGuesses.remove(c);
       }
     }
+  }
+
+  public AttackDirection getAttackDirection(){
+    return this.attackDirection;
+  }
+
+  public Coordinate getPreviousHit(){
+    return this.prevHit;
   }
 
   public AttackDirection translateDirection(Coordinate.NeighboringDirection dir) {

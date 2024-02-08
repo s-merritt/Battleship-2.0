@@ -86,7 +86,7 @@ public abstract class Player implements Resettable {
   /**
    * Player's Grid getter
    */
-  public Grid GetPlayerGrid() {
+  public Grid getPlayerGrid() {
     return this.playerGrid;
   }
 
@@ -95,7 +95,7 @@ public abstract class Player implements Resettable {
    * 
    * @return numShips
    */
-  public int GetNumRemainingShips() {
+  public int getNumRemainingShips() {
     return this.numRemainingShips;
   }
 
@@ -104,7 +104,7 @@ public abstract class Player implements Resettable {
    * 
    * @return numHits
    */
-  public int GetNumHits() {
+  public int getNumHits() {
     return this.numHits;
   }
 
@@ -166,7 +166,7 @@ public abstract class Player implements Resettable {
    * @throws LocationAlreadyGuessedException
    */
   public Location.Status makeGuess(Coordinate c) throws LocationOutOfBoundsException, LocationAlreadyGuessedException {
-    int id = this.opponent.GetPlayerGrid().checkLocationForShip(c);
+    int id = this.opponent.getPlayerGrid().checkLocationForShip(c);
 
     if (id > 0) {
       this.opponent.LoseShipHealth(id);
@@ -205,25 +205,18 @@ public abstract class Player implements Resettable {
    */
   public void showGuesses() {
     System.out.println(" ===== Your Guesses =====");
-    this.opponent.GetPlayerGrid().showGuesses();
+    this.opponent.getPlayerGrid().showGuesses();
   }
 
   /**
    * Shows the ships of the player on their on grid
    */
   public void showShips() {
+    System.out.println(" ====== Your Board ====== ");
     this.playerGrid.showShips();
   }
 
   public abstract void placeShips();
-
-  public static void Pause(int seconds) {
-    try {
-      Thread.sleep(seconds * 1000);
-    } catch (InterruptedException e) {
-      System.exit(1);
-    }
-  }
 
   /**
    * Resets the Player's data to what it would be at the start of the game
@@ -233,9 +226,9 @@ public abstract class Player implements Resettable {
     this.numHits = 0;
     this.numMisses = 0;
     this.numRemainingShips = NUM_STARTING_SHIPS;
-
     this.playerGrid = new Grid();
     this.ships = new HashMap<Integer, Ship>(NUM_STARTING_SHIPS);
+    this.opponent = null;
   }
 
 }
