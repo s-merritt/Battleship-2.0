@@ -1,6 +1,6 @@
 # Battleship-2.0
 My second attempt to make the game of battleship
 
-[![Build Status](https://travis-ci.com/s-merritt/Battleship2.0.svg?branch=develop)](https://travis-ci.org/s-merritt/Battleship-2.0) 
+![Build Status](https://github.com/s-merritt/Battleship-2.0/actions/workflows/battleship.yml/badge.svg) 
 
-[![codecov](https://codecov.io/gh/s-merritt/Battleship-2.0/branch/develop/graph/badge.svg)](https://codecov.io/gh/s-merritt/Battleship-2.0)
+[![codecov](https://codecov.io/gh/s-merritt/Battleship-2.0/graph/badge.svg?token=Q0OQ6DIJO5)](https://codecov.io/gh/s-merritt/Battleship-2.0)
