@@ -10,7 +10,7 @@ jobs:
     steps:
       - uses: actions/checkout@v3
 
-      - name: Install
+      - name: Build
         working-directory: ${{github.workspace}}/battleship
         run: |
           mvn clean install -Dmaven.test.skip=true
@@ -22,4 +22,5 @@ jobs:
         working-directory: ${{github.workspace}}/battleship
         run: |
           mvn test -B
-  # TODO upload code coverage report to codecov
+      - name: Code Coverage
+        uses: codecov/codecov-action@v3
