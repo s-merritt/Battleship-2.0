@@ -1,0 +1,25 @@
+name: BattleshipWorkflow
+
+on:
+  push
+
+jobs:
+  build:
+    runs-on: [self-hosted]
+
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Install
+        working-directory: ${{github.workspace}}/battleship
+        run: |
+          mvn clean install -Dmaven.test.skip=true
+  unit-tests:
+    runs-on: [self-hosted]
+    needs: build
+    steps:
+      - name: Unit Tests
+        working-directory: ${{github.workspace}}/battleship
+        run: |
+          mvn test -B
+  # TODO upload code coverage report to codecov
