@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>com.smerritt</groupId>
+  <artifactId>battleship</artifactId>
+  <version>0.5</version>
+  <packaging>pom</packaging>    
+  <name>Battleship-2.0</name>
+
+  <modules>
+    <module>core</module>
+  </modules>
+    
+  <properties>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <maven.compiler.source>1.7</maven.compiler.source>
+    <maven.compiler.target>1.7</maven.compiler.target>
+
+    <mvn.clean.plugin.ver>3.1.0</mvn.clean.plugin.ver>
+    <mvn.resources.plugin.ver>3.0.2</mvn.resources.plugin.ver>
+    <mvn.compiler.plugin.ver>3.8.0</mvn.compiler.plugin.ver>
+    <mvn.surefire.plugin.ver>2.22.1</mvn.surefire.plugin.ver>
+    <mvn.jar.plugin.ver>3.0.2</mvn.jar.plugin.ver>
+    <mvn.install.plugin.ver>2.5.2</mvn.install.plugin.ver>
+    <mvn.deploy.plugin.ver>2.8.2</mvn.deploy.plugin.ver>
+    <mvn.site.plugin.ver>3.7.1</mvn.site.plugin.ver>
+    <mvn.project.info.plugin.ver>3.0.0</mvn.project.info.plugin.ver>
+    <org.jacoco.plugin.ver>0.8.3</org.jacoco.plugin.ver>
+  </properties>
+    
+  <dependencies>
+    <dependency>
+      <groupId>junit</groupId>
+      <artifactId>junit</artifactId>
+      <version>4.11</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+    
+  <build>
+  </build>  
+</project>
