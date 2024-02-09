@@ -21,7 +21,7 @@ jobs:
       - name: Unit Tests
         working-directory: ${{github.workspace}}
         run: |
-          mvn test -B
+          mvn test
       - name: Code Coverage
         uses: codecov/codecov-action@v4
         with:
