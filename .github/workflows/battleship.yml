@@ -11,7 +11,7 @@ jobs:
       - uses: actions/checkout@v3
 
       - name: Build
-        working-directory: ${{github.workspace}}/battleship
+        working-directory: ${{github.workspace}}
         run: |
           mvn clean install -Dmaven.test.skip=true
   unit-tests:
@@ -19,7 +19,7 @@ jobs:
     needs: build
     steps:
       - name: Unit Tests
-        working-directory: ${{github.workspace}}/battleship
+        working-directory: ${{github.workspace}}
         run: |
           mvn test -B
       - name: Code Coverage
