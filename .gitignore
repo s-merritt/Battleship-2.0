@@ -1,9 +1,9 @@
 #settings
-battleship/.vscode/
-battleship/.settings/
-battleship/.classpath
-battleship/.project
+.vscode/
+.settings/
+.classpath
+.project
 
 #build
-battleship/target/
+core/target/
 
