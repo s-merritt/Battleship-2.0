@@ -12,30 +12,86 @@
 
   <modules>
     <module>core</module>
+    <module>report</module>
   </modules>
 
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    <maven.compiler.source>1.7</maven.compiler.source>
-    <maven.compiler.target>1.7</maven.compiler.target>
+    <maven.compiler.version>17</maven.compiler.version>
 
-    <mvn.clean.plugin.ver>3.1.0</mvn.clean.plugin.ver>
-    <mvn.resources.plugin.ver>3.0.2</mvn.resources.plugin.ver>
-    <mvn.compiler.plugin.ver>3.8.0</mvn.compiler.plugin.ver>
-    <mvn.surefire.plugin.ver>2.22.1</mvn.surefire.plugin.ver>
-    <mvn.jar.plugin.ver>3.0.2</mvn.jar.plugin.ver>
-    <mvn.install.plugin.ver>2.5.2</mvn.install.plugin.ver>
-    <mvn.deploy.plugin.ver>2.8.2</mvn.deploy.plugin.ver>
-    <mvn.site.plugin.ver>3.7.1</mvn.site.plugin.ver>
-    <mvn.project.info.plugin.ver>3.0.0</mvn.project.info.plugin.ver>
-    <org.jacoco.plugin.ver>0.8.3</org.jacoco.plugin.ver>
+    <mvn.clean.version>3.1.0</mvn.clean.version>
+    <mvn.resources.version>3.0.2</mvn.resources.version>
+    <mvn_compiler.version>3.8.0</mvn_compiler.version>
+    <mvn.surefire.version>2.22.1</mvn.surefire.version>
+    <mvn.jar.version>3.0.2</mvn.jar.version>
+    <mvn.install.version>2.5.2</mvn.install.version>
+    <mvn.deploy.version>2.8.2</mvn.deploy.version>
+    <mvn.site.version>3.7.1</mvn.site.version>
+    <mvn.project.info.version>3.0.0</mvn.project.info.version>
+    <jacoco.version>0.8.3</jacoco.version>
+    <junit.version>4.11</junit.version>
   </properties>
 
   <dependencies>
     <dependency>
+      <groupId>org.apache.maven.plugins</groupId>
+      <artifactId>maven-clean-plugin</artifactId>
+      <version>${mvn.clean.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.maven.plugins</groupId>
+      <artifactId>maven-resources-plugin</artifactId>
+      <version>${mvn.resources.version}</version>
+      <type>maven-plugin</type>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.maven.plugins</groupId>
+      <artifactId>maven-compiler-plugin</artifactId>
+      <version>${mvn_compiler.version}</version>
+      <type>maven-plugin</type>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.maven.plugins</groupId>
+      <artifactId>maven-surefire-plugin</artifactId>
+      <version>${mvn.surefire.version}</version>
+      <type>maven-plugin</type>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.maven.plugins</groupId>
+      <artifactId>maven-jar-plugin</artifactId>
+      <version>${mvn.jar.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.maven.plugins</groupId>
+      <artifactId>maven-install-plugin</artifactId>
+      <version>${mvn.install.version}</version>
+      <type>maven-plugin</type>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.maven.plugins</groupId>
+      <artifactId>maven-deploy-plugin</artifactId>
+      <version>${mvn.deploy.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.maven.plugins</groupId>
+      <artifactId>maven-site-plugin</artifactId>
+      <version>${mvn.site.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.maven.plugins</groupId>
+      <artifactId>maven-project-info-reports-plugin</artifactId>
+      <version>${mvn.project.info.version}</version>
+      <type>maven-plugin</type>
+    </dependency>
+    <dependency>
+      <groupId>org.jacoco</groupId>
+      <artifactId>jacoco-maven-plugin</artifactId>
+      <version>${jacoco.version}</version>
+    </dependency>
+    <dependency>
       <groupId>junit</groupId>
       <artifactId>junit</artifactId>
-      <version>4.11</version>
+      <version>${junit.version}</version>
       <scope>test</scope>
     </dependency>
   </dependencies>
@@ -45,25 +101,12 @@
       <plugin>
         <groupId>org.jacoco</groupId>
         <artifactId>jacoco-maven-plugin</artifactId>
-        <version>${org.jacoco.plugin.ver}</version>
+        <version>${jacoco.version}</version>
         <executions>
           <execution>
-            <id>default-prepare-agent</id>
+            <id>prepare-agent</id>
             <goals>
               <goal>prepare-agent</goal>
-            </goals>
-          </execution>
-          <execution>
-            <phase>prepare-package</phase>
-            <goals>
-              <goal>report-aggregate</goal>
-            </goals>
-          </execution>
-          <execution>
-            <id>generate-code-coverage-report</id>
-            <phase>test</phase>
-            <goals>
-              <goal>report</goal>
             </goals>
           </execution>
         </executions>

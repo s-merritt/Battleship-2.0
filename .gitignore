@@ -5,5 +5,4 @@
 .project
 
 #build
-core/target/
-
+**/target
