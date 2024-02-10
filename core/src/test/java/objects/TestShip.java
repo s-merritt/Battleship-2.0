@@ -4,9 +4,6 @@ import junit.framework.Test;
 import junit.framework.TestCase;
 import junit.framework.TestSuite;
 
-import objects.Ship;
-import objects.Coordinate;
-
 /**
  * Unit tests objects.Ship
  */
@@ -37,7 +34,7 @@ public class TestShip extends TestCase {
         assertEquals(new Coordinate('B', 4), s.getHead());
     }
 
-    public void testSetHead(){
+    public void testSetHead() {
         Ship s = new Ship(1, 3, "test_ship", Ship.Orientation.HORIZONTAL, new Coordinate('B', 4));
         s.setHead(new Coordinate('A', 1));
         assertEquals(new Coordinate('A', 1), s.getHead());

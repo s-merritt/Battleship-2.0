@@ -11,20 +11,14 @@ import junit.framework.TestSuite;
 
 import util.TestUtil;
 
-import objects.Coordinate;
-import objects.Grid;
-import objects.Location;
-import objects.Ship;
 import exceptions.LocationAlreadyGuessedException;
 import exceptions.LocationAlreadyOccupiedException;
 import exceptions.LocationOutOfBoundsException;
-
 
 /**
  * Unit tests for objects.Grid
  */
 public class TestGrid extends TestCase {
-
 
     /**
      * Create the test case
@@ -281,7 +275,7 @@ public class TestGrid extends TestCase {
     // TODO(merritt) figure out how to test print outs
     // same issue with other print out tests: succeeds
     // on linux but fails in Windows
-    public void testGuessesDisplay() 
+    public void testGuessesDisplay()
             throws LocationAlreadyOccupiedException, LocationOutOfBoundsException, LocationAlreadyGuessedException {
         Grid g = new Grid();
         Ship s = new Ship(1, 2, "test_ship", Ship.Orientation.VERTICAL, new Coordinate(0, 0));
@@ -294,21 +288,20 @@ public class TestGrid extends TestCase {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         System.setOut(new PrintStream(out));
         g.showGuesses();
-        switch (TestUtil.fetchOS()){
+        switch (TestUtil.fetchOS()) {
             case MAC:
             case LINUX:
-                String expectedOut = 
-                    "   A B C D E F G H I J \n" +
-                    "1  X - - - - - - - - - \n" +
-                    "2  - - - - - - - - - - \n" +
-                    "3  - - - - - - - - - - \n" +
-                    "4  O - - - - - - - - - \n" +
-                    "5  - - - - - - - - - - \n" +
-                    "6  - - - - - - - - - - \n" +
-                    "7  - - - - - - - - - - \n" +
-                    "8  - - - - - - - - - - \n" +
-                    "9  - - - - - - - - - - \n" +
-                    "10 - - - - - - - - - - \n";            
+                String expectedOut = "   A B C D E F G H I J \n" +
+                        "1  X - - - - - - - - - \n" +
+                        "2  - - - - - - - - - - \n" +
+                        "3  - - - - - - - - - - \n" +
+                        "4  O - - - - - - - - - \n" +
+                        "5  - - - - - - - - - - \n" +
+                        "6  - - - - - - - - - - \n" +
+                        "7  - - - - - - - - - - \n" +
+                        "8  - - - - - - - - - - \n" +
+                        "9  - - - - - - - - - - \n" +
+                        "10 - - - - - - - - - - \n";
                 assertEquals(expectedOut, out.toString());
                 break;
             case WINDOWS:
@@ -320,7 +313,8 @@ public class TestGrid extends TestCase {
         System.setOut(new PrintStream(new FileOutputStream(FileDescriptor.out)));
     }
 
-    public void testShipsDisplay() throws LocationAlreadyGuessedException, LocationAlreadyOccupiedException, LocationOutOfBoundsException {
+    public void testShipsDisplay()
+            throws LocationAlreadyGuessedException, LocationAlreadyOccupiedException, LocationOutOfBoundsException {
         Grid g = new Grid();
         Ship s = new Ship(1, 2, "test_ship", Ship.Orientation.VERTICAL, new Coordinate(0, 0));
         g.setShip(s);
@@ -329,21 +323,20 @@ public class TestGrid extends TestCase {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         System.setOut(new PrintStream(out));
         g.showShips();
-        switch (TestUtil.fetchOS()){
+        switch (TestUtil.fetchOS()) {
             case MAC:
             case LINUX:
-                String expectedOut = 
-                    "   A B C D E F G H I J \n" +
-                    "1  X - - - - - - - - - \n" +
-                    "2  X - - - - - - - - - \n" +
-                    "3  - - - - - - - - - - \n" +
-                    "4  - - - - - - - - - - \n" +
-                    "5  - - - - - - - - - - \n" +
-                    "6  - - - - - - - - - - \n" +
-                    "7  - - - - - - - - - - \n" +
-                    "8  - - - - - - - - - - \n" +
-                    "9  - - - - - - - - - - \n" +
-                    "10 - - - - - - - - - - \n";            
+                String expectedOut = "   A B C D E F G H I J \n" +
+                        "1  X - - - - - - - - - \n" +
+                        "2  X - - - - - - - - - \n" +
+                        "3  - - - - - - - - - - \n" +
+                        "4  - - - - - - - - - - \n" +
+                        "5  - - - - - - - - - - \n" +
+                        "6  - - - - - - - - - - \n" +
+                        "7  - - - - - - - - - - \n" +
+                        "8  - - - - - - - - - - \n" +
+                        "9  - - - - - - - - - - \n" +
+                        "10 - - - - - - - - - - \n";
                 assertEquals(expectedOut, out.toString());
                 break;
             case WINDOWS:
@@ -352,7 +345,7 @@ public class TestGrid extends TestCase {
                 break;
         }
         // must reset stdout
-        System.setOut(new PrintStream(new FileOutputStream(FileDescriptor.out)));  
+        System.setOut(new PrintStream(new FileOutputStream(FileDescriptor.out)));
     }
 
 }

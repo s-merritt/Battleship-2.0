@@ -7,8 +7,6 @@ import junit.framework.Test;
 import junit.framework.TestCase;
 import junit.framework.TestSuite;
 
-import util.Timing;
-
 /**
  * Unit tests objects.Coordinate
  */

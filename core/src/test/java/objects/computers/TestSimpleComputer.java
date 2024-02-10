@@ -6,7 +6,6 @@ import junit.framework.Test;
 import junit.framework.TestCase;
 import junit.framework.TestSuite;
 
-import objects.computers.SimpleComputer;
 import objects.Location;
 
 /**
