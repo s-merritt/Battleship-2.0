@@ -13,6 +13,7 @@
   <modules>
     <module>core</module>
     <module>report</module>
+    <module>gui</module>
   </modules>
 
   <properties>
@@ -30,6 +31,8 @@
     <mvn.project.info.version>3.5.0</mvn.project.info.version>
     <jacoco.version>0.8.11</jacoco.version>
     <junit.version>4.13.2</junit.version>
+    <javafx.version>11</javafx.version>
+    <javafx.plugin.version>0.0.8</javafx.plugin.version>
   </properties>
 
   <dependencies>
@@ -93,6 +96,16 @@
       <artifactId>junit</artifactId>
       <version>${junit.version}</version>
       <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.openjfx</groupId>
+      <artifactId>javafx-maven-plugin</artifactId>
+      <version>${javafx.plugin.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.openjfx</groupId>
+      <artifactId>javafx-controls</artifactId>
+      <version>${javafx.version}</version>
     </dependency>
   </dependencies>
 
