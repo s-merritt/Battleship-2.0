@@ -1,30 +1,39 @@
+import javafx.event.EventHandler;
 import javafx.geometry.Insets;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.GridPane;
 import javafx.scene.paint.Color;
-import javafx.scene.shape.Rectangle;
 
 public class GameGridPane extends GridPane {
   public static final int MAX_ROWS = 10;
 
   public static final int MAX_COLS = 10;
 
+  public static final double GRID_GAPS = 2.5;
+
+  public static final int SQUARE_SIZE = 50;
+
   public GameGridPane() {
     super();
 
     // draw grid
-    // TODO: replace rectangles with some Location node
     for (int row = 0; row < MAX_ROWS; row++) {
       for (int col = 0; col < MAX_COLS; col++) {
-        Rectangle r = new Rectangle(50, 50);
-        r.setFill(Color.GREEN);
-        this.add(r, col, row);
+        LocationSquare ls = new LocationSquare(row, col, SQUARE_SIZE, Color.GRAY);
+        ls.setOnMouseClicked(new EventHandler<MouseEvent>() {
+          @Override
+          public void handle(MouseEvent t) {
+            ls.setFill(Color.RED);
+            System.out.println("selected [" + ls.getRow() + ", " + ls.getCol() + "]");
+          }
+        });
+        add(ls, col, row);
       }
     }
 
-    // TODO: debug only, find other way to show grid
-    this.setGridLinesVisible(true);
-
-    this.setPadding(new Insets(5));
+    setPadding(new Insets(5));
+    setHgap(GRID_GAPS);
+    setVgap(GRID_GAPS);
   }
 
 }
