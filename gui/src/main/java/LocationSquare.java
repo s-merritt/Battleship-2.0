@@ -50,13 +50,13 @@ public class LocationSquare extends StackPane {
   public void select() {
     this.isSelected = true;
     this.isSuggested = false;
-    rect.setFill(Color.RED);
+    rect.setFill(Color.AQUA);
   }
 
   public void suggest() {
     this.isSuggested = true;
     this.isSelected = false;
-    rect.setFill(Color.LIGHTPINK);
+    rect.setFill(Color.AQUAMARINE);
   }
 
   public boolean isSuggested() {
@@ -64,9 +64,18 @@ public class LocationSquare extends StackPane {
   }
 
   public void markShip() {
-    // TODO will this break GameGrid?
     this.reset();
     rect.setFill(Color.GREEN);
+  }
+
+  public void markHit() {
+    this.reset();
+    rect.setFill(Color.RED);
+  }
+
+  public void markMiss() {
+    this.reset();
+    rect.setFill(Color.BLUE);
   }
 
   public void reset() {

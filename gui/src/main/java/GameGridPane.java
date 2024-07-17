@@ -6,9 +6,7 @@ import javafx.geometry.Insets;
 import javafx.scene.Node;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.GridPane;
-import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
-import javafx.scene.text.Text;
 import objects.Coordinate;
 import objects.Grid;
 import objects.Location;
@@ -40,21 +38,8 @@ public class GameGridPane extends GridPane {
       for (int col = 0; col < MAX_COLS; col++) {
         Coordinate c = new Coordinate(row, col);
         LocationSquare ls = new LocationSquare(row, col, SQUARE_SIZE, Color.GRAY, "" + c.getGameCol() + c.getGameRow());
-
-        ls.setOnMouseClicked(new EventHandler<MouseEvent>() {
-          @Override
-          public void handle(MouseEvent t) {
-            if (ls.isSelected()) {
-              System.out.println("unselected [" + ls.getRow() + ", " + ls.getCol() + "]");
-              ls.reset();
-            } else {
-              System.out.println("selected [" + ls.getRow() + ", " + ls.getCol() + "]");
-              ls.select();
-            }
-          }
-        });
+        enableInput(ls);
         accessGrid[row][col] = ls;
-
         add(ls, col, row);
       }
     }
@@ -142,6 +127,83 @@ public class GameGridPane extends GridPane {
         }
       }
     }
+  }
+
+  public void madeGuess(Coordinate c, Location.Status result) throws LocationOutOfBoundsException {
+    LocationSquare ls = this.accessGrid[c.getGridRow()][c.getGridCol()];
+    switch (result) {
+      case HIT:
+        ls.markHit();
+        break;
+      case MISS:
+        ls.markMiss();
+        break;
+      case UNGUESSED:
+        // shouldn't be possible
+        break;
+      default:
+        break;
+    }
+  }
+
+  /**
+   * Dumb way of updating grid based on guess made
+   * 
+   * @throws LocationOutOfBoundsException
+   */
+  public void madeGuess() throws LocationOutOfBoundsException {
+    for (int row = 0; row < MAX_ROWS; row++) {
+      for (int col = 0; col < MAX_COLS; col++) {
+        Coordinate c = new Coordinate(row, col);
+        Location l = this.realGrid.at(c);
+        LocationSquare ls = this.accessGrid[c.getGridRow()][c.getGridCol()];
+        switch (l.getStatus()) {
+          case HIT:
+            ls.markHit();
+            break;
+          case MISS:
+            ls.markMiss();
+            break;
+          case UNGUESSED:
+            // shouldn't be possible
+            break;
+          default:
+            break;
+        }
+      }
+    }
+  }
+
+  /**
+   * remove action event listener from LocationSquares to ignore user input
+   */
+  public void disableInput() {
+    for (Node n : getChildren()) {
+      LocationSquare ls = (LocationSquare) n;
+      ls.setOnMouseClicked(null);
+    }
+  }
+
+  public void enableInput() {
+    for (Node n : getChildren()) {
+      LocationSquare ls = (LocationSquare) n;
+      enableInput(ls);
+    }
+  }
+
+  public void enableInput(LocationSquare ls) {
+    ls.setOnMouseClicked(new EventHandler<MouseEvent>() {
+      @Override
+      public void handle(MouseEvent t) {
+        if (ls.isSelected()) {
+          System.out.println("unselected [" + ls.getRow() + ", " + ls.getCol() + "]");
+          ls.reset();
+        } else {
+          System.out.println("selected [" + ls.getRow() + ", " + ls.getCol() + "]");
+          ls.select();
+        }
+      }
+    });
   }
 
 }
