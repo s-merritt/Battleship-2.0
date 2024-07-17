@@ -1,11 +1,14 @@
 import java.util.ArrayList;
 
+import exceptions.LocationOutOfBoundsException;
 import javafx.event.EventHandler;
 import javafx.geometry.Insets;
 import javafx.scene.Node;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
+import javafx.scene.text.Text;
 import objects.Coordinate;
 import objects.Grid;
 import objects.Location;
@@ -26,16 +29,18 @@ public class GameGridPane extends GridPane {
   // this is the "real" grid where the game is played
   private final Grid realGrid;
 
-  public GameGridPane() {
+  public GameGridPane(Grid realGrid) {
     super();
 
-    realGrid = new Grid();
+    this.realGrid = realGrid;
     accessGrid = new LocationSquare[MAX_ROWS][MAX_COLS];
 
     // draw grid
     for (int row = 0; row < MAX_ROWS; row++) {
       for (int col = 0; col < MAX_COLS; col++) {
-        LocationSquare ls = new LocationSquare(row, col, SQUARE_SIZE, Color.GRAY);
+        Coordinate c = new Coordinate(row, col);
+        LocationSquare ls = new LocationSquare(row, col, SQUARE_SIZE, Color.GRAY, "" + c.getGameCol() + c.getGameRow());
+
         ls.setOnMouseClicked(new EventHandler<MouseEvent>() {
           @Override
           public void handle(MouseEvent t) {
@@ -49,6 +54,7 @@ public class GameGridPane extends GridPane {
           }
         });
         accessGrid[row][col] = ls;
+
         add(ls, col, row);
       }
     }
@@ -69,7 +75,7 @@ public class GameGridPane extends GridPane {
     return ret;
   }
 
-  public ArrayList<LocationSquare> getSuggesteed() {
+  public ArrayList<LocationSquare> getSuggested() {
     ArrayList<LocationSquare> ret = new ArrayList<>();
     for (Node n : getChildren()) {
       LocationSquare ls = (LocationSquare) n;
@@ -114,6 +120,27 @@ public class GameGridPane extends GridPane {
     for (Node n : this.getChildren()) {
       LocationSquare ls = (LocationSquare) n;
       ls.reset();
+    }
+  }
+
+  public void resetSuggested() {
+    for (LocationSquare ls : getSuggested()) {
+      ls.reset();
+    }
+  }
+
+  public void shipPlaced() throws LocationOutOfBoundsException {
+    // check real Grid to see where ship was placed, and update accordingly
+    for (int row = 0; row < MAX_ROWS; row++) {
+      for (int col = 0; col < MAX_COLS; col++) {
+        Coordinate c = new Coordinate(row, col);
+        Location l = this.realGrid.at(c);
+        // System.out.println("checking Location at " + c + "; " + l.toString());
+        if (l.hasShip()) {
+          System.out.println("marking ship at " + c);
+          this.accessGrid[row][col].markShip();
+        }
+      }
     }
   }
 

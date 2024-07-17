@@ -3,12 +3,11 @@ import java.util.Date;
 import java.util.Timer;
 import java.util.TimerTask;
 
-import javax.swing.Action;
-
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.geometry.Insets;
+import javafx.geometry.Orientation;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
@@ -20,6 +19,7 @@ import javafx.scene.shape.Rectangle;
 import javafx.stage.Stage;
 import objects.Coordinate;
 import objects.Grid;
+import objects.Ship;
 import objects.User;
 import objects.computers.Computer;
 import objects.computers.HunterComputer;
@@ -72,13 +72,13 @@ public class GameStage extends Stage {
 
     // add player's grid
     Label playerLbl = new Label("Player Grid");
-    playerGrid = new GameGridPane();
+    playerGrid = new GameGridPane(user.getPlayerGrid());
     VBox playerBox = new VBox(playerLbl, playerGrid);
     playerBox.setAlignment(Pos.TOP_RIGHT);
 
     // add opponent's grid
     Label oppLbl = new Label("Opponent Grid");
-    computerGrid = new GameGridPane();
+    computerGrid = new GameGridPane(computer.getPlayerGrid()); // TODO
     VBox oppBox = new VBox(oppLbl, computerGrid);
     oppBox.setAlignment(Pos.TOP_LEFT);
 
@@ -134,6 +134,7 @@ public class GameStage extends Stage {
 
   public void checkGrid() {
     ArrayList<LocationSquare> selected = this.playerGrid.getSelected();
+    ArrayList<LocationSquare> suggested = this.playerGrid.getSuggested();
 
     switch (this.currentState) {
       case START:
@@ -142,6 +143,39 @@ public class GameStage extends Stage {
         if (selected.size() == 1) {
           System.out.print(selected.get(0) + "\n");
           suggestShipPlacement(selected.get(0));
+        } else if (selected.size() < 1 && suggested.size() > 0) {
+          this.playerGrid.resetSuggested();
+        } else if (selected.size() > 1) {
+          // must choose from suggested squares
+          // if (!suggested.contains(selected.get(1))) {
+          // // TODO can't trust that index 1 won't be the HEAD we selected....
+          // // also once selected, LS is no longer "suggested". Need to revisit this
+
+          // System.err.println("invalid square selected, must choose from selected");
+          // selected.get(1).reset();
+          // selected.remove(1);
+          // } else {
+          LocationSquare head = selected.get(0);
+          LocationSquare next = selected.get(1);
+
+          // determine orientation based on selections
+          Ship.Orientation ort = Ship.Orientation.HORIZONTAL;
+          if (head.getCol() == next.getCol()) {
+            ort = Ship.Orientation.VERTICAL;
+          }
+
+          try {
+            this.user.createAndPlaceShip(5, "TEST", ort, new Coordinate(head.getRow(), head.getCol()));
+
+            // TODO debug only
+            this.user.showShips();
+
+            this.playerGrid.shipPlaced();
+            this.playerGrid.resetSuggested();
+            System.out.println("ship placed!");
+          } catch (Exception e) {
+            System.err.println("uh oh! " + e.getMessage());
+          }
         }
         break;
       case COMPUTER_MOVE:

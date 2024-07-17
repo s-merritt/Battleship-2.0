@@ -1,17 +1,23 @@
+import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
+import javafx.scene.text.Text;
 
-public class LocationSquare extends Rectangle {
+public class LocationSquare extends StackPane {
   private int row;
   private int col;
+
+  private Rectangle rect;
+  private Text label;
 
   private Color baseColor;
 
   private boolean isSelected;
   private boolean isSuggested;
 
-  public LocationSquare(int row, int col, int side, Color color) {
-    super(side, side);
+  public LocationSquare(int row, int col, int side, Color color, String label) {
+    this.rect = new Rectangle(side, side);
+    this.label = new Text(label);
 
     this.row = row;
     this.col = col;
@@ -20,12 +26,13 @@ public class LocationSquare extends Rectangle {
     isSuggested = false;
 
     this.baseColor = color;
-    setFill(baseColor);
+    rect.setFill(baseColor);
 
     // TODO scale with side in some manner?
-    setArcHeight(30);
-    setArcWidth(30);
+    rect.setArcHeight(30);
+    rect.setArcWidth(30);
 
+    getChildren().addAll(this.rect, this.label);
   }
 
   public int getRow() {
@@ -43,23 +50,29 @@ public class LocationSquare extends Rectangle {
   public void select() {
     this.isSelected = true;
     this.isSuggested = false;
-    setFill(Color.RED);
+    rect.setFill(Color.RED);
   }
 
   public void suggest() {
     this.isSuggested = true;
     this.isSelected = false;
-    setFill(Color.LIGHTPINK);
+    rect.setFill(Color.LIGHTPINK);
   }
 
   public boolean isSuggested() {
     return this.isSuggested;
   }
 
+  public void markShip() {
+    // TODO will this break GameGrid?
+    this.reset();
+    rect.setFill(Color.GREEN);
+  }
+
   public void reset() {
     this.isSelected = false;
     this.isSuggested = false;
-    setFill(baseColor);
+    rect.setFill(baseColor);
   }
 
   @Override
