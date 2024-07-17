@@ -7,7 +7,6 @@ import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.geometry.Insets;
-import javafx.geometry.Orientation;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
@@ -19,6 +18,7 @@ import javafx.scene.shape.Rectangle;
 import javafx.stage.Stage;
 import objects.Coordinate;
 import objects.Grid;
+import objects.Player;
 import objects.Ship;
 import objects.User;
 import objects.computers.Computer;
@@ -51,6 +51,8 @@ public class GameStage extends Stage {
   private boolean userTurn;
 
   private Label msgToUser;
+
+  private int curShipToPlace = 0;
 
   public GameStage() {
     super();
@@ -140,9 +142,29 @@ public class GameStage extends Stage {
       case START:
         break;
       case USER_PLACE_SHIPS:
+        // have we placed all of our ships?
+        if (curShipToPlace >= User.NUM_STARTING_SHIPS) {
+          System.out.println("All ships placed! Now it's the computer's turn");
+          this.currentState = GameState.COMPUTER_PLACE_SHIPS;
+          Platform.runLater(new Runnable() {
+            @Override
+            public void run() {
+              msgToUser.setText("All ships placed! Now it's the computer's turn");
+            }
+          });
+          return;
+        }
+        Platform.runLater(new Runnable() {
+          @Override
+          public void run() {
+            msgToUser.setText("Now placing " + Player.SHIP_NAMES[curShipToPlace] + "; It's length is "
+                + Player.SHIP_LENGTHS[curShipToPlace]);
+          }
+        });
+
         if (selected.size() == 1) {
           System.out.print(selected.get(0) + "\n");
-          suggestShipPlacement(selected.get(0));
+          suggestShipPlacement(selected.get(0), Player.SHIP_LENGTHS[curShipToPlace]);
         } else if (selected.size() < 1 && suggested.size() > 0) {
           this.playerGrid.resetSuggested();
         } else if (selected.size() > 1) {
@@ -165,17 +187,20 @@ public class GameStage extends Stage {
           }
 
           try {
-            this.user.createAndPlaceShip(5, "TEST", ort, new Coordinate(head.getRow(), head.getCol()));
+            this.user.createAndPlaceShip(User.SHIP_LENGTHS[curShipToPlace], User.SHIP_NAMES[curShipToPlace], ort,
+                new Coordinate(head.getRow(), head.getCol()));
 
             // TODO debug only
             this.user.showShips();
 
             this.playerGrid.shipPlaced();
             this.playerGrid.resetSuggested();
+            curShipToPlace++;
             System.out.println("ship placed!");
           } catch (Exception e) {
             System.err.println("uh oh! " + e.getMessage());
           }
+
         }
         break;
       case COMPUTER_MOVE:
@@ -192,8 +217,8 @@ public class GameStage extends Stage {
     }
   }
 
-  public void suggestShipPlacement(LocationSquare ls) {
-    final int remaining_ship_len = 4; // TODO
+  public void suggestShipPlacement(LocationSquare ls, int length) {
+    final int remaining_ship_len = length - 1; // TODO
 
     final int head_row = ls.getRow();
     final int head_col = ls.getCol();

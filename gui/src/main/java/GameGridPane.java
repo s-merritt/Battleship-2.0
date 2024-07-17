@@ -137,7 +137,7 @@ public class GameGridPane extends GridPane {
         Location l = this.realGrid.at(c);
         // System.out.println("checking Location at " + c + "; " + l.toString());
         if (l.hasShip()) {
-          System.out.println("marking ship at " + c);
+          // System.out.println("marking ship at " + c);
           this.accessGrid[row][col].markShip();
         }
       }
