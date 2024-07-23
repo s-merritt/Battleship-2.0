@@ -35,6 +35,8 @@ public class GameStage extends Stage {
     COMPUTER_PLACE_SHIPS,
     USER_MOVE,
     COMPUTER_MOVE,
+    USER_WIN,
+    COMPUTER_WIN,
     END
   };
 
@@ -198,6 +200,17 @@ public class GameStage extends Stage {
 
         }
         break;
+      case COMPUTER_PLACE_SHIPS:
+        Timing.pause(1);
+        this.computer.placeShips();
+        this.computer.showShips();
+        System.out.println("computer placed ships!");
+        updateMsgToUser("Computer has placed their ships");
+        this.currentState = GameState.USER_MOVE;
+        Timing.pause(1);
+        updateMsgToUser("The game begins!");
+        Timing.pause(1);
+        break;
       case COMPUTER_MOVE:
         updateMsgToUser("Now it's the computer's turn");
         this.computerGrid.disableInput();
@@ -231,19 +244,10 @@ public class GameStage extends Stage {
           System.err.println("uh oh! " + lage.getMessage());
         }
 
-        break;
-      case COMPUTER_PLACE_SHIPS:
-        Timing.pause(1);
-        this.computer.placeShips();
-        this.computer.showShips();
-        System.out.println("computer placed ships!");
-        updateMsgToUser("Computer has placed their ships");
-        this.currentState = GameState.USER_MOVE;
-        Timing.pause(1);
-        updateMsgToUser("The game begins!");
-        Timing.pause(1);
-        break;
-      case END:
+        if (user.getNumRemainingShips() == 0) {
+          this.currentState = GameState.COMPUTER_WIN;
+        }
+
         break;
       case USER_MOVE:
         updateMsgToUser("Make a guess on the Opponent's grid...");
@@ -281,7 +285,24 @@ public class GameStage extends Stage {
             System.err.println("uh oh! " + lage.getMessage());
           }
 
+          if (computer.getNumRemainingShips() == 0) {
+            this.currentState = GameState.USER_WIN;
+          }
+
         }
+        break;
+      case USER_WIN:
+        updateMsgToUser("You win!");
+        Timing.pause(1);
+        this.currentState = GameState.END;
+        break;
+      case COMPUTER_WIN:
+        updateMsgToUser("You lost!");
+        Timing.pause(1);
+        this.currentState = GameState.END;
+        break;
+      case END:
+        updateMsgToUser("GAME OVER");
         break;
       default:
         break;
