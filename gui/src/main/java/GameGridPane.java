@@ -72,29 +72,31 @@ public class GameGridPane extends GridPane {
   }
 
   public void suggestLocationSquares(Coordinate fromCoord, Coordinate toCoord) {
-    int from_row = fromCoord.getGridRow();
-    int from_col = fromCoord.getGridCol();
-    int to_row = toCoord.getGridRow();
-    int to_col = toCoord.getGridCol();
+    ArrayList<LocationSquare> suggestions = new ArrayList<>();
+    try {
+      ArrayList<Coordinate> line = Coordinate.getLine(fromCoord, toCoord);
+      for (Coordinate c : line) {
+        // skip head
+        if (c.equals(fromCoord))
+          continue;
 
-    // vertical
-    if (from_col == to_col) {
-      for (int i = to_row > from_row ? from_row : to_row; i <= (from_row > to_row ? from_row : to_row); i++) {
-        accessGrid[i][from_col].suggest();
+        if (!realGrid.at(c).hasShip()) {
+          suggestions.add(at(c));
+        } else {
+          // found ship along suggested path, clear it out and move on
+          suggestions.clear();
+          return;
+        }
       }
-    }
-    // horizontal
-    else if (from_row == to_row) {
-      for (int i = to_col > from_col ? from_col : to_col; i <= (from_col > to_col ? from_col : to_col); i++) {
-        accessGrid[from_row][i].suggest();
-      }
-    } else {
-      throw new RuntimeException("invalid Coordinate range");
-    }
 
-    // keep head coord selected, not suggested
-    // TODO there's a smarter way to do this
-    accessGrid[from_row][from_col].select();
+      // got this far, go ahead and make suggestion
+      for (LocationSquare ls : suggestions) {
+        ls.suggest();
+      }
+
+    } catch (LocationOutOfBoundsException loobe) {
+      System.err.println("Attempting to suggest invalid location!");
+    }
   }
 
   public Grid getRealGrid() {
@@ -123,14 +125,17 @@ public class GameGridPane extends GridPane {
         // System.out.println("checking Location at " + c + "; " + l.toString());
         if (l.hasShip()) {
           // System.out.println("marking ship at " + c);
-          this.accessGrid[row][col].markShip();
+          this.at(c).markShip();
+
+          // disable input here too
+          disableInput(at(c));
         }
       }
     }
   }
 
   public void madeGuess(Coordinate c, Location.Status result) throws LocationOutOfBoundsException {
-    LocationSquare ls = this.accessGrid[c.getGridRow()][c.getGridCol()];
+    LocationSquare ls = this.at(c.getGridRow(), c.getGridCol());
     switch (result) {
       case HIT:
         ls.markHit();
@@ -156,7 +161,7 @@ public class GameGridPane extends GridPane {
       for (int col = 0; col < MAX_COLS; col++) {
         Coordinate c = new Coordinate(row, col);
         Location l = this.realGrid.at(c);
-        LocationSquare ls = this.accessGrid[c.getGridRow()][c.getGridCol()];
+        LocationSquare ls = this.at(c.getGridRow(), c.getGridCol());
         switch (l.getStatus()) {
           case HIT:
             ls.markHit();
@@ -174,14 +179,26 @@ public class GameGridPane extends GridPane {
     }
   }
 
+  private LocationSquare at(Coordinate c) {
+    return at(c.getGridRow(), c.getGridCol());
+  }
+
+  private LocationSquare at(int row, int col) {
+    return accessGrid[row][col];
+  }
+
   /**
    * remove action event listener from LocationSquares to ignore user input
    */
   public void disableInput() {
     for (Node n : getChildren()) {
       LocationSquare ls = (LocationSquare) n;
-      ls.setOnMouseClicked(null);
+      disableInput(ls);
     }
+  }
+
+  public void disableInput(LocationSquare ls) {
+    ls.setOnMouseClicked(null);
   }
 
   public void enableInput() {

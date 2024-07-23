@@ -1,5 +1,7 @@
 package objects;
 
+import java.util.ArrayList;
+
 public class Coordinate {
   public enum NeighboringDirection {
     VERTICAL, HORIZONTAL, NONE
@@ -130,6 +132,35 @@ public class Coordinate {
    */
   public int getGridCol() {
     return this.gridCol;
+  }
+
+  /**
+   * Returns a line of Coordinates between [from, to] (inclusive)
+   * 
+   * @param from
+   * @param to
+   * @return
+   */
+  public static ArrayList<Coordinate> getLine(Coordinate from, Coordinate to) {
+    ArrayList<Coordinate> ret = new ArrayList<>();
+    int from_row = from.getGridRow();
+    int from_col = from.getGridCol();
+    int to_row = to.getGridRow();
+    int to_col = to.getGridCol();
+
+    // vertical
+    if (from_col == to_col) {
+      for (int i = to_row > from_row ? from_row : to_row; i <= (from_row > to_row ? from_row : to_row); i++) {
+        ret.add(new Coordinate(i, from_col));
+      }
+    }
+    // horizontal
+    else if (from_row == to_row) {
+      for (int i = to_col > from_col ? from_col : to_col; i <= (from_col > to_col ? from_col : to_col); i++) {
+        ret.add(new Coordinate(from_row, i));
+      }
+    }
+    return ret;
   }
 
   @Override

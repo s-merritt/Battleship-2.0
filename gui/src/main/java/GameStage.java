@@ -190,6 +190,9 @@ public class GameStage extends Stage {
             // TODO debug only
             this.user.showShips();
 
+            // must call shipPlaced AFTER enableInput to enable everything
+            // except ship spaces to be selected
+            this.playerGrid.enableInput();
             this.playerGrid.shipPlaced();
             this.playerGrid.resetSuggested();
             curShipToPlace++;
@@ -319,11 +322,11 @@ public class GameStage extends Stage {
     });
   }
 
-  public void suggestShipPlacement(LocationSquare ls, int length) {
+  public void suggestShipPlacement(LocationSquare head, int length) {
     final int remaining_ship_len = length - 1; // TODO
 
-    final int head_row = ls.getRow();
-    final int head_col = ls.getCol();
+    final int head_row = head.getRow();
+    final int head_col = head.getCol();
 
     Coordinate head_coord = new Coordinate(head_row, head_col);
     System.out.println("selected head coord: " + head_coord);
@@ -351,12 +354,19 @@ public class GameStage extends Stage {
       }
     }
 
-    Platform.runLater(new Runnable() {
-      @Override
-      public void run() {
-        // update GUI here
+    // check if none were suggested, let user know
+    ArrayList<LocationSquare> sug = this.playerGrid.getSuggested();
+    if (sug.isEmpty()) {
+      updateMsgToUser("Unable to place ship with location you've selected. Please try again.");
+      Timing.pause(1);
+      head.reset();
+    } else {
+      // only allow user to select suggested squares
+      this.playerGrid.disableInput();
+      for (LocationSquare ls : sug) {
+        this.playerGrid.enableInput(ls);
       }
-    });
-  }
+    }
 
+  }
 }
