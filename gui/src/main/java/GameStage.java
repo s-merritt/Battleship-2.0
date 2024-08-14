@@ -20,6 +20,9 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
+import javafx.scene.text.Font;
+import javafx.scene.text.FontPosture;
+import javafx.scene.text.FontWeight;
 import javafx.stage.Stage;
 import objects.Coordinate;
 import objects.Grid;
@@ -80,26 +83,30 @@ public class GameStage extends Stage {
 
     // add player's grid
     Label playerLbl = new Label("Player Grid");
+    playerLbl.setFont(Font.font(Font.getDefault().getFamily(), FontWeight.BOLD, FontPosture.REGULAR, 14));
     playerGrid = new GameGridPane(user.getPlayerGrid());
     VBox playerBox = new VBox(playerLbl, playerGrid);
     playerBox.setAlignment(Pos.TOP_RIGHT);
 
     // add opponent's grid
     Label oppLbl = new Label("Opponent Grid");
-    computerGrid = new GameGridPane(computer.getPlayerGrid()); // TODO
-    computerGrid.disableInput(); // TODO maybe just leave it disabled in constructor?
+    oppLbl.setFont(Font.font(Font.getDefault().getFamily(), FontWeight.BOLD, FontPosture.REGULAR, 14));
+    computerGrid = new GameGridPane(computer.getPlayerGrid());
+    computerGrid.disableInput();
     VBox oppBox = new VBox(oppLbl, computerGrid);
     oppBox.setAlignment(Pos.TOP_LEFT);
 
     // simple line separator
-    // TODO make this not ugly
-    Rectangle line = new Rectangle(2, STAGE_HEIGHT / 1.3);
+    Rectangle line = new Rectangle(2, STAGE_HEIGHT / 1.4);
     line.setFill(Color.BLACK);
 
-    HBox hBox = new HBox(oppBox, line, playerBox);
-    hBox.setPadding(new Insets(10));
+    HBox gridHBox = new HBox(oppBox, line, playerBox);
+    gridHBox.setPadding(new Insets(10));
+    gridHBox.setAlignment(Pos.CENTER);
+    gridHBox.setSpacing(20.0);
 
     this.msgToUser = new Label();
+    msgToUser.setFont(new Font(20));
 
     Button placeShipsBtn = new Button("Start Placing Ships");
     placeShipsBtn.setOnAction(new EventHandler<ActionEvent>() {
@@ -111,8 +118,50 @@ public class GameStage extends Stage {
       }
     });
     HBox btnBox = new HBox(placeShipsBtn);
+    btnBox.setAlignment(Pos.CENTER);
 
     // Create MenuBar at top of window
+    MenuBar menuBar = createMenuBar();
+
+    // create text for showing messages to user
+    HBox textBox = new HBox(msgToUser);
+    textBox.setAlignment(Pos.CENTER);
+
+    // put it all together and set the Scene
+    VBox fullVBox = new VBox(menuBar, gridHBox, btnBox, textBox);
+    Scene scene = new Scene(fullVBox, STAGE_WIDTH, STAGE_HEIGHT);
+    this.setScene(scene);
+
+    this.gameWatcher = new Timer("Game Watcher");
+    startWatcher();
+
+    // perform any cleanup when we close out this window
+    this.setOnCloseRequest(event -> {
+      cleanup();
+    });
+
+    System.out.println("Done loading GameStage");
+  }
+
+  public void cleanup() {
+    System.out.println("Stopping GameWatcher...");
+    gameWatcher.cancel();
+  }
+
+  public void startWatcher() {
+    System.out.println("Starting GameWatcher...");
+
+    gameWatcher.scheduleAtFixedRate(new TimerTask() {
+      @Override
+      public void run() {
+        System.out.println("checking...");
+        checkGrid();
+      }
+    }, new Date(), 500l);
+
+  }
+
+  public MenuBar createMenuBar() {
     MenuBar menuBar = new MenuBar();
     final Menu sysMenu = new Menu("System");
     final MenuItem mmItem = new MenuItem("Return to Main Menu");
@@ -139,32 +188,7 @@ public class GameStage extends Stage {
     debugMenu.getItems().addAll(clearGrids);
 
     menuBar.getMenus().addAll(sysMenu, debugMenu);
-
-    VBox vBox = new VBox(menuBar, hBox, btnBox, msgToUser);
-
-    Scene scene = new Scene(vBox, STAGE_WIDTH, STAGE_HEIGHT);
-    this.setScene(scene);
-
-    this.gameWatcher = new Timer("Game Watcher");
-    gameWatcher.scheduleAtFixedRate(new TimerTask() {
-      @Override
-      public void run() {
-        System.out.println("checking...");
-        checkGrid();
-      }
-    }, new Date(), 500l);
-
-    // stop any Timers
-    this.setOnCloseRequest(event -> {
-      cleanup();
-    });
-
-    System.out.println("Done loading GameStage");
-  }
-
-  public void cleanup() {
-    System.out.println("Stopping GameWatcher...");
-    gameWatcher.cancel();
+    return menuBar;
   }
 
   public void checkGrid() {
