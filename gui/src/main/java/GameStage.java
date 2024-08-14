@@ -13,6 +13,9 @@ import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.Menu;
+import javafx.scene.control.MenuBar;
+import javafx.scene.control.MenuItem;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
@@ -104,17 +107,24 @@ public class GameStage extends Stage {
       }
     });
 
-    Button resetGridBtn = new Button("DEBUG: reset player grid");
-    resetGridBtn.setOnAction(new EventHandler<ActionEvent>() {
+    MenuBar menuBar = new MenuBar();
+
+    // debug menu
+    // TODO make this part of a flag before startup
+    final Menu m1 = new Menu("DEBUG");
+    final MenuItem test = new MenuItem("Clear Player Grids");
+    test.setOnAction(new EventHandler<ActionEvent>() {
       @Override
       public void handle(ActionEvent e) {
         computerGrid.reset();
         playerGrid.reset();
       }
     });
+    m1.getItems().addAll(test);
 
-    VBox vBox = new VBox(hBox, placeShipsBtn, resetGridBtn, msgToUser);
-    vBox.setPadding(new Insets(10));
+    menuBar.getMenus().addAll(m1);
+
+    VBox vBox = new VBox(menuBar, hBox, placeShipsBtn, msgToUser);
 
     Scene scene = new Scene(vBox, STAGE_WIDTH, STAGE_HEIGHT);
     this.setScene(scene);
