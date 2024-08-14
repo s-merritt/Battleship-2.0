@@ -27,8 +27,8 @@ public class AppMain extends Application {
     Text title = new Text("Battleship");
     title.setFont(new Font(45));
 
-    Button startBtn = new Button("Start");
-    startBtn.setOnAction(new EventHandler<ActionEvent>() {
+    Button newGameBtn = new Button("New Game");
+    newGameBtn.setOnAction(new EventHandler<ActionEvent>() {
       @Override
       public void handle(ActionEvent e) {
         GameStage gs = new GameStage();
@@ -49,7 +49,7 @@ public class AppMain extends Application {
       }
     });
 
-    vb.getChildren().addAll(title, startBtn, quitBtn);
+    vb.getChildren().addAll(title, newGameBtn, quitBtn);
 
     Scene scene = new Scene(bp, 640, 480);
     stage.setTitle("Battleship");

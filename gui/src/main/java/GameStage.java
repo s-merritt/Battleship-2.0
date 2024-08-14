@@ -59,6 +59,8 @@ public class GameStage extends Stage {
 
   private Label msgToUser;
 
+  private Timer gameWatcher;
+
   private int curShipToPlace = 0;
 
   public GameStage() {
@@ -96,7 +98,9 @@ public class GameStage extends Stage {
 
     HBox hBox = new HBox(oppBox, line, playerBox);
     hBox.setPadding(new Insets(10));
+
     this.msgToUser = new Label();
+
     Button placeShipsBtn = new Button("Start Placing Ships");
     placeShipsBtn.setOnAction(new EventHandler<ActionEvent>() {
       @Override
@@ -106,31 +110,43 @@ public class GameStage extends Stage {
         currentState = GameState.USER_PLACE_SHIPS;
       }
     });
+    HBox btnBox = new HBox(placeShipsBtn);
 
+    // Create MenuBar at top of window
     MenuBar menuBar = new MenuBar();
+    final Menu sysMenu = new Menu("System");
+    final MenuItem mmItem = new MenuItem("Return to Main Menu");
+    mmItem.setOnAction(new EventHandler<ActionEvent>() {
+      @Override
+      public void handle(ActionEvent e) {
+        cleanup();
+        close();
+      }
+    });
+    sysMenu.getItems().addAll(mmItem);
 
     // debug menu
     // TODO make this part of a flag before startup
-    final Menu m1 = new Menu("DEBUG");
-    final MenuItem test = new MenuItem("Clear Player Grids");
-    test.setOnAction(new EventHandler<ActionEvent>() {
+    final Menu debugMenu = new Menu("DEBUG");
+    final MenuItem clearGrids = new MenuItem("Clear Player Grids");
+    clearGrids.setOnAction(new EventHandler<ActionEvent>() {
       @Override
       public void handle(ActionEvent e) {
         computerGrid.reset();
         playerGrid.reset();
       }
     });
-    m1.getItems().addAll(test);
+    debugMenu.getItems().addAll(clearGrids);
 
-    menuBar.getMenus().addAll(m1);
+    menuBar.getMenus().addAll(sysMenu, debugMenu);
 
-    VBox vBox = new VBox(menuBar, hBox, placeShipsBtn, msgToUser);
+    VBox vBox = new VBox(menuBar, hBox, btnBox, msgToUser);
 
     Scene scene = new Scene(vBox, STAGE_WIDTH, STAGE_HEIGHT);
     this.setScene(scene);
 
-    Timer watcher = new Timer("Game Watcher");
-    watcher.scheduleAtFixedRate(new TimerTask() {
+    this.gameWatcher = new Timer("Game Watcher");
+    gameWatcher.scheduleAtFixedRate(new TimerTask() {
       @Override
       public void run() {
         System.out.println("checking...");
@@ -140,10 +156,15 @@ public class GameStage extends Stage {
 
     // stop any Timers
     this.setOnCloseRequest(event -> {
-      watcher.cancel();
+      cleanup();
     });
 
     System.out.println("Done loading GameStage");
+  }
+
+  public void cleanup() {
+    System.out.println("Stopping GameWatcher...");
+    gameWatcher.cancel();
   }
 
   public void checkGrid() {
