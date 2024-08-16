@@ -3,7 +3,6 @@ package objects.computers;
 import exceptions.LocationAlreadyGuessedException;
 import exceptions.LocationOutOfBoundsException;
 import objects.Coordinate;
-import objects.Location;
 
 /**
  * Simple Computer class. It will only make random guesses against the player
@@ -26,14 +25,14 @@ public class SimpleComputer extends Computer {
    * @throws LocationAlreadyGuessedException
    */
   @Override
-  public Location.Status makeGuess() throws LocationOutOfBoundsException, LocationAlreadyGuessedException {
+  public ComputerGuess makeGuess() throws LocationOutOfBoundsException, LocationAlreadyGuessedException {
     // computer will only make a random guess
     Coordinate nextGuess = makeNewGuess();
-    
+
     // TODO debug
     System.out.println("computers guess: " + nextGuess.toString());
 
-    return makeGuess(nextGuess);
+    return new ComputerGuess(nextGuess, makeGuess(nextGuess));
   }
 
   /**

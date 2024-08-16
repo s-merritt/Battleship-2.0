@@ -48,7 +48,6 @@ public class GameGridPane extends GridPane {
     // draw grid
     for (int row = 0; row < MAX_ROWS; row++) {
       for (int col = 0; col < MAX_COLS; col++) {
-        Coordinate c = new Coordinate(row, col);
         LocationSquare ls = new LocationSquare(row, col, SQUARE_SIZE, Color.GRAY, "");
         enableInput(ls);
         accessGrid[row][col] = ls;

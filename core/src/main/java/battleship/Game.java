@@ -3,6 +3,7 @@ package battleship;
 import util.Timing;
 
 import objects.computers.*;
+import objects.computers.Computer.ComputerGuess;
 import objects.*;
 
 /**
@@ -84,7 +85,8 @@ public class Game {
     this.computer.getPlayerGrid().showGuesses();
     Timing.pause(2);
 
-    while(this.user.GetUserGuess() && CheckWin() == 0);
+    while (this.user.GetUserGuess() && CheckWin() == 0)
+      ;
   }
 
   public void doComputerTurn() {
@@ -93,9 +95,9 @@ public class Game {
     do {
       Timing.pause(1);
       try {
-        Location.Status status = this.computer.makeGuess();
+        ComputerGuess cg = this.computer.makeGuess();
         Timing.pause(1);
-        if (status == Location.Status.HIT) {
+        if (cg.status == Location.Status.HIT) {
           System.out.println("HIT! They get to go again.");
           madeHit = true;
         } else {

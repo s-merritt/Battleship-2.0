@@ -31,6 +31,7 @@ import objects.Player;
 import objects.Ship;
 import objects.User;
 import objects.computers.Computer;
+import objects.computers.Computer.ComputerGuess;
 import objects.computers.HunterComputer;
 import util.Timing;
 
@@ -277,11 +278,12 @@ public class GameStage extends Stage {
 
         try {
           // TODO find way to get coord that computer guessed
-          Location.Status result = this.computer.makeGuess();
+          ComputerGuess cg = this.computer.makeGuess();
+          updateMsgToUser("Computer guessed: " + cg.coord);
           this.playerGrid.madeGuess();
           this.user.showGuesses();
           Timing.pause(1);
-          switch (result) {
+          switch (cg.status) {
             case HIT:
               updateMsgToUser("That was a HIT!");
               break;
@@ -379,7 +381,7 @@ public class GameStage extends Stage {
   }
 
   public void suggestShipPlacement(LocationSquare head, int length) {
-    final int remaining_ship_len = length - 1; // TODO
+    final int remaining_ship_len = length - 1;
 
     final int head_row = head.getRow();
     final int head_col = head.getCol();
