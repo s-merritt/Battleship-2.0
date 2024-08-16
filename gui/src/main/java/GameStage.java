@@ -48,7 +48,7 @@ public class GameStage extends Stage {
 
   private GameState currentState;
 
-  public final int STAGE_WIDTH = 1200;
+  public final int STAGE_WIDTH = 1400;
 
   public final int STAGE_HEIGHT = 800;
 
@@ -219,6 +219,7 @@ public class GameStage extends Stage {
           suggestShipPlacement(playerSelected.get(0), Player.SHIP_LENGTHS[curShipToPlace]);
         } else if (playerSelected.size() < 1 && playerSuggested.size() > 0) {
           this.playerGrid.resetSuggested();
+          this.playerGrid.enableInput();
         } else if (playerSelected.size() > 1) {
           // must choose from suggested squares
           // if (!suggested.contains(selected.get(1))) {
@@ -416,8 +417,9 @@ public class GameStage extends Stage {
       Timing.pause(1);
       head.reset();
     } else {
-      // only allow user to select suggested squares
+      // only allow user to select suggested squares OR de-select the head
       this.playerGrid.disableInput();
+      this.playerGrid.enableInput(head);
       for (LocationSquare ls : sug) {
         this.playerGrid.enableInput(ls);
       }

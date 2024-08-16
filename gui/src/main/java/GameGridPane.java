@@ -1,4 +1,5 @@
 import java.util.ArrayList;
+import java.util.stream.IntStream;
 
 import exceptions.LocationOutOfBoundsException;
 import javafx.event.EventHandler;
@@ -33,14 +34,25 @@ public class GameGridPane extends GridPane {
     this.realGrid = realGrid;
     accessGrid = new LocationSquare[MAX_ROWS][MAX_COLS];
 
+    // add header row and column
+    // careful not to start at 0,0
+    IntStream.range(0, MAX_COLS).forEach(col_hdr -> {
+      LocationSquare ls = new LocationSquare(0, col_hdr, SQUARE_SIZE, Color.LIGHTGRAY, "" + (char) (col_hdr + 65));
+      add(ls, col_hdr + 1, 0);
+    });
+    IntStream.range(1, MAX_ROWS + 1).forEach(row_hdr -> {
+      LocationSquare ls = new LocationSquare(row_hdr, 0, SQUARE_SIZE, Color.LIGHTGRAY, "" + row_hdr);
+      add(ls, 0, row_hdr);
+    });
+
     // draw grid
     for (int row = 0; row < MAX_ROWS; row++) {
       for (int col = 0; col < MAX_COLS; col++) {
         Coordinate c = new Coordinate(row, col);
-        LocationSquare ls = new LocationSquare(row, col, SQUARE_SIZE, Color.GRAY, "" + c.getGameCol() + c.getGameRow());
+        LocationSquare ls = new LocationSquare(row, col, SQUARE_SIZE, Color.GRAY, "");
         enableInput(ls);
         accessGrid[row][col] = ls;
-        add(ls, col, row);
+        add(ls, col + 1, row + 1);
       }
     }
 
