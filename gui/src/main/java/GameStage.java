@@ -277,7 +277,6 @@ public class GameStage extends Stage {
         Timing.pause(1);
 
         try {
-          // TODO find way to get coord that computer guessed
           ComputerGuess cg = this.computer.makeGuess();
           updateMsgToUser("Computer guessed: " + cg.coord);
           this.playerGrid.madeGuess();
