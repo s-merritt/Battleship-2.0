@@ -25,7 +25,7 @@ public abstract class Computer extends Player {
     this.rand = new Random();
   }
 
-  public abstract Status makeGuess() throws LocationOutOfBoundsException, LocationAlreadyGuessedException;
+  public abstract ComputerGuess makeGuess() throws LocationOutOfBoundsException, LocationAlreadyGuessedException;
 
   public abstract Coordinate makeNewGuess();
 
@@ -67,6 +67,16 @@ public abstract class Computer extends Player {
       } catch (LocationOutOfBoundsException e) {
         // do nothing, try again
       }
+    }
+  }
+
+  public static class ComputerGuess {
+    public Coordinate coord;
+    public Status status;
+
+    public ComputerGuess(Coordinate c, Status s) {
+      this.coord = c;
+      this.status = s;
     }
   }
 }

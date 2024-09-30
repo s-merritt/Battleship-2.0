@@ -99,4 +99,9 @@ public class Location implements Resettable {
     this.shipID = 0;
   }
 
+  @Override
+  public String toString() {
+    return "Location: occupied? " + this.occupied + "; status? " + this.status;
+  }
+
 }

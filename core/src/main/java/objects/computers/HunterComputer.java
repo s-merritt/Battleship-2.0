@@ -38,7 +38,7 @@ public class HunterComputer extends Computer {
    * @throws LocationAlreadyGuessedException
    */
   @Override
-  public Location.Status makeGuess() throws LocationOutOfBoundsException, LocationAlreadyGuessedException {
+  public ComputerGuess makeGuess() throws LocationOutOfBoundsException, LocationAlreadyGuessedException {
     Coordinate nextGuess;
     if (hasGuesses()) { // get a guess if it already has one
       nextGuess = getNextGuess();
@@ -56,7 +56,7 @@ public class HunterComputer extends Computer {
       if (prevHit != null) {
         this.attackDirection = translateDirection(nextGuess.neighbors(prevHit));
         this.trimGuesses();
-       // System.out.println("attack dir: " + this.attackDirection); TODO debug
+        // System.out.println("attack dir: " + this.attackDirection); TODO debug
       }
 
       // save surrounding points in order to search around that spot
@@ -64,7 +64,7 @@ public class HunterComputer extends Computer {
       this.prevHit = nextGuess;
     }
 
-    return result;
+    return new ComputerGuess(nextGuess, result);
   }
 
   /**
@@ -124,17 +124,21 @@ public class HunterComputer extends Computer {
         // if passed through try-catch, must be valid coordiante
         this.nextGuesses.push(coord);
       } catch (LocationAlreadyGuessedException e) {
-        /** TODO fix logic here
-        // if location was already guessed, check if that guess was a HIT. If so -- and
-        // it wasn't the previous hit -- then it may have been part of a previous attack
-        // made against a different ship! We'll wan't to look around that hit too to
-        // make sure
-        try {
-          if (this.opponent.getPlayerGrid().at(coord).getStatus() == Location.Status.HIT && !coord.equals(this.prevHit))
-            LookAround(coord);
-        } catch (LocationOutOfBoundsException e2) {
-        }
-        */
+        /**
+         * TODO fix logic here
+         * // if location was already guessed, check if that guess was a HIT. If so --
+         * and
+         * // it wasn't the previous hit -- then it may have been part of a previous
+         * attack
+         * // made against a different ship! We'll wan't to look around that hit too to
+         * // make sure
+         * try {
+         * if (this.opponent.getPlayerGrid().at(coord).getStatus() ==
+         * Location.Status.HIT && !coord.equals(this.prevHit))
+         * LookAround(coord);
+         * } catch (LocationOutOfBoundsException e2) {
+         * }
+         */
       } catch (LocationOutOfBoundsException e) {
       }
     }
@@ -152,22 +156,22 @@ public class HunterComputer extends Computer {
     }
   }
 
-  public AttackDirection getAttackDirection(){
+  public AttackDirection getAttackDirection() {
     return this.attackDirection;
   }
 
-  public Coordinate getPreviousHit(){
+  public Coordinate getPreviousHit() {
     return this.prevHit;
   }
 
   public AttackDirection translateDirection(Coordinate.NeighboringDirection dir) {
     switch (dir) {
-    case VERTICAL:
-      return AttackDirection.VERTICAL;
-    case HORIZONTAL:
-      return AttackDirection.HORIZONTAL;
-    default:
-      return AttackDirection.UNSET;
+      case VERTICAL:
+        return AttackDirection.VERTICAL;
+      case HORIZONTAL:
+        return AttackDirection.HORIZONTAL;
+      default:
+        return AttackDirection.UNSET;
     }
   }
 

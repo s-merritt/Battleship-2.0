@@ -6,8 +6,6 @@ import junit.framework.TestSuite;
 import objects.Coordinate;
 import objects.Grid;
 import objects.Location;
-import objects.computers.Computer;
-import objects.computers.SimpleComputer;
 
 /**
  * Unit tests objects.Coordinate
