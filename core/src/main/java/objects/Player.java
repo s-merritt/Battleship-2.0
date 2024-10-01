@@ -203,17 +203,19 @@ public abstract class Player implements Resettable {
   /**
    * Shows the guess of the current player on the given opponent's board
    */
-  public void showGuesses() {
-    System.out.println(" ===== Your Guesses =====");
-    this.opponent.getPlayerGrid().showGuesses();
+  public String ToStringGuesses() {
+    String str = " ===== Your Guesses =====\n";
+    str += this.opponent.getPlayerGrid().ToStringGuesses();
+    return str;
   }
 
   /**
    * Shows the ships of the player on their on grid
    */
-  public void showShips() {
-    System.out.println(" ====== Your Board ====== ");
-    this.playerGrid.showShips();
+  public String ToStringShips() {
+    String str = " ====== Your Board ====== \n";
+    str += this.playerGrid.ToStringShips();
+    return str;
   }
 
   public abstract void placeShips();

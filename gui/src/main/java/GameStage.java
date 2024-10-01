@@ -250,8 +250,7 @@ public class GameStage extends Stage {
             this.user.createAndPlaceShip(User.SHIP_LENGTHS[curShipToPlace], User.SHIP_NAMES[curShipToPlace], ort,
                 new Coordinate(head.getRow(), head.getCol()));
 
-            // TODO debug only
-            this.user.showShips();
+            logger.debug(this.user.ToStringShips());
 
             // must call shipPlaced AFTER enableInput to enable everything
             // except ship spaces to be selected
@@ -269,7 +268,7 @@ public class GameStage extends Stage {
       case COMPUTER_PLACE_SHIPS:
         Timing.pause(1);
         this.computer.placeShips();
-        this.computer.showShips();
+        logger.debug(this.computer.ToStringShips());
         logger.info("computer placed ships!");
         updateMsgToUser("Computer has placed their ships");
         this.currentState = GameState.USER_MOVE;
@@ -286,7 +285,8 @@ public class GameStage extends Stage {
           ComputerGuess cg = this.computer.makeGuess();
           updateMsgToUser("Computer guessed: " + cg.coord);
           this.playerGrid.madeGuess();
-          this.user.showGuesses();
+          logger.debug(this.user.ToStringGuesses());
+
           Timing.pause(1);
           switch (cg.status) {
             case HIT:
@@ -326,7 +326,7 @@ public class GameStage extends Stage {
           try {
             Location.Status result = this.user.makeGuess(c);
             this.computerGrid.madeGuess(c, result);
-            this.user.showGuesses();
+            logger.debug(this.user.ToStringGuesses());
 
             switch (result) {
               case HIT:

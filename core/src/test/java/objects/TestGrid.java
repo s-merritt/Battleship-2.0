@@ -1,10 +1,5 @@
 package objects;
 
-import java.io.ByteArrayOutputStream;
-import java.io.FileDescriptor;
-import java.io.FileOutputStream;
-import java.io.PrintStream;
-
 import junit.framework.Test;
 import junit.framework.TestCase;
 import junit.framework.TestSuite;
@@ -284,10 +279,7 @@ public class TestGrid extends TestCase {
         g.checkLocationForShip(new Coordinate('A', 4)); // MISS
         g.checkLocationForShip(new Coordinate('A', 1)); // HIT
 
-        // change stdout so we can compare strings
-        ByteArrayOutputStream out = new ByteArrayOutputStream();
-        System.setOut(new PrintStream(out));
-        g.showGuesses();
+        String actualOut = g.ToStringGuesses();
         switch (TestUtil.fetchOS()) {
             case MAC:
             case LINUX:
@@ -302,15 +294,13 @@ public class TestGrid extends TestCase {
                         "8  - - - - - - - - - - \n" +
                         "9  - - - - - - - - - - \n" +
                         "10 - - - - - - - - - - \n";
-                assertEquals(expectedOut, out.toString());
+                assertEquals(expectedOut, actualOut);
                 break;
             case WINDOWS:
                 // TODO need to figure out how Windows prints this, assert true for now
                 assertTrue(true);
                 break;
         }
-        // must reset stdout
-        System.setOut(new PrintStream(new FileOutputStream(FileDescriptor.out)));
     }
 
     public void testShipsDisplay()
@@ -319,10 +309,7 @@ public class TestGrid extends TestCase {
         Ship s = new Ship(1, 2, "test_ship", Ship.Orientation.VERTICAL, new Coordinate(0, 0));
         g.setShip(s);
 
-        // redirect stdout to be able to compare output string
-        ByteArrayOutputStream out = new ByteArrayOutputStream();
-        System.setOut(new PrintStream(out));
-        g.showShips();
+        String actualOut = g.ToStringShips();
         switch (TestUtil.fetchOS()) {
             case MAC:
             case LINUX:
@@ -337,15 +324,13 @@ public class TestGrid extends TestCase {
                         "8  - - - - - - - - - - \n" +
                         "9  - - - - - - - - - - \n" +
                         "10 - - - - - - - - - - \n";
-                assertEquals(expectedOut, out.toString());
+                assertEquals(expectedOut, actualOut);
                 break;
             case WINDOWS:
                 // TODO need to figure out how Windows prints this, assert true for now
                 assertTrue(true);
                 break;
         }
-        // must reset stdout
-        System.setOut(new PrintStream(new FileOutputStream(FileDescriptor.out)));
     }
 
 }

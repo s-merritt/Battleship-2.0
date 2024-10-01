@@ -172,56 +172,56 @@ public class Grid implements Resettable {
     return row < MAX_ROWS && row >= 0 && col < MAX_COLS && col >= 0;
   }
 
-  public void showGuesses() {
-    System.out.print("   ");
+  public String ToStringGuesses() {
+    String str = "   ";
     for (int i = 0; i < MAX_COLS; i++) {
-      System.out.print((char) (i + 65) + " ");
+      str += (char) (i + 65) + " ";
     }
-    System.out.println();
+    str += "\n";
 
     for (int row = 0; row < MAX_ROWS; row++) {
       if (row < 9) {
-        System.out.print(row + 1 + "  ");
+        str += row + 1 + "  ";
       } else {
-        System.out.print(row + 1 + " ");
+        str += row + 1 + " ";
       }
       for (int col = 0; col < MAX_COLS; col++) {
         if (grid[row][col].getStatus() == Status.MISS) {
-          System.out.print("O ");
+          str += "O ";
         } else if (grid[row][col].getStatus() == Status.HIT) {
-          System.out.print("X ");
+          str += "X ";
         } else {
-          System.out.print("- ");
+          str += "- ";
         }
       }
-      System.out.println();
+      str += "\n";
     }
-
+    return str;
   }
 
-  public void showShips() {
-    System.out.print("   ");
+  public String ToStringShips() {
+    String str = "   ";
     for (int i = 0; i < MAX_COLS; i++) {
-      System.out.print((char) (i + 65) + " ");
+      str += (char) (i + 65) + " ";
     }
-    System.out.println();
+    str += "\n";
 
     for (int row = 0; row < MAX_ROWS; row++) {
       if (row < 9) {
-        System.out.print(row + 1 + "  ");
+        str += row + 1 + "  ";
       } else {
-        System.out.print(row + 1 + " ");
+        str += row + 1 + " ";
       }
       for (int col = 0; col < MAX_COLS; col++) {
         if (grid[row][col].hasShip()) {
-          System.out.print("X ");
+          str += "X ";
         } else {
-          System.out.print("- ");
+          str += "- ";
         }
       }
-      System.out.println();
+      str += "\n";
     }
-
+    return str;
   }
 
   /**
