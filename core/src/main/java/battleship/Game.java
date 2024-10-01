@@ -50,7 +50,7 @@ public class Game {
     Timing.pause(1);
 
     // TODO debug only
-    this.computer.getPlayerGrid().showShips();
+    System.out.print(this.computer.getPlayerGrid().ToStringShips());
   }
 
   /**
@@ -82,7 +82,7 @@ public class Game {
     System.out.println("Here's what you've guessed so far:");
     Timing.pause(1);
     System.out.println("==== Your Guesses ====");
-    this.computer.getPlayerGrid().showGuesses();
+    System.out.println(this.computer.getPlayerGrid().ToStringGuesses());
     Timing.pause(2);
 
     while (this.user.GetUserGuess() && CheckWin() == 0)
@@ -113,7 +113,7 @@ public class Game {
       Timing.pause(1);
 
       System.out.println("==== Computer's Guesses ====");
-      this.user.getPlayerGrid().showGuesses();
+      System.out.println(this.user.getPlayerGrid().ToStringGuesses());
 
       Timing.pause(2);
     } while (madeHit && CheckWin() == 0);

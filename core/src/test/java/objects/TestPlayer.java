@@ -1,10 +1,5 @@
 package objects;
 
-import java.io.ByteArrayOutputStream;
-import java.io.FileDescriptor;
-import java.io.FileOutputStream;
-import java.io.PrintStream;
-
 import util.TestUtil;
 
 import junit.framework.Test;
@@ -32,7 +27,7 @@ public class TestPlayer extends TestCase {
         return new TestSuite(TestPlayer.class);
     }
 
-    public void testConstructor(){
+    public void testConstructor() {
         Player p = new User();
 
         assertEquals(0, p.getNumHits());
@@ -45,7 +40,7 @@ public class TestPlayer extends TestCase {
     public void testSetOpponent() {
         Player p = new User();
         Computer c = new SimpleComputer();
-        
+
         p.setOpponentPlayer(c);
         c.setOpponentPlayer(p);
 
@@ -56,7 +51,7 @@ public class TestPlayer extends TestCase {
     public void testMakeGuess() throws Exception {
         Player p = new User();
         Computer c = new SimpleComputer();
-        
+
         c.createAndPlaceShip(3, "test_ship", Ship.Orientation.VERTICAL, new Coordinate('A', 1));
 
         p.setOpponentPlayer(c);
@@ -65,7 +60,7 @@ public class TestPlayer extends TestCase {
         // MISS
         p.makeGuess(new Coordinate('A', 4));
         assertEquals(1, p.getNumMisses());
-        
+
         // HIT
         p.makeGuess(new Coordinate('A', 1));
         assertEquals(1, p.getNumHits());
@@ -85,18 +80,18 @@ public class TestPlayer extends TestCase {
 
     public void testShipPlacement() throws Exception {
         Player p = new User();
-        
+
         p.createAndPlaceShip(2, "test_ship", Ship.Orientation.VERTICAL, new Coordinate('A', 1));
 
         // check that player's ship map was populated
         assertTrue(p.getPlayerGrid().getNumShips() == 1);
 
-        //check player's grid to ensure ship was placed
+        // check player's grid to ensure ship was placed
         assertTrue(p.getPlayerGrid().checkLocationForShip(new Coordinate('A', 1)) > 0);
         assertTrue(p.getPlayerGrid().checkLocationForShip(new Coordinate('A', 2)) > 0);
     }
 
-    public void testShowGuesses() throws Exception {
+    public void testToStringGuesses() throws Exception {
         Player p = new User();
         Computer c = new SimpleComputer();
 
@@ -105,36 +100,30 @@ public class TestPlayer extends TestCase {
 
         p.makeGuess(new Coordinate('A', 4));
 
-        // redirect stdout to be able to compare output string
-        ByteArrayOutputStream out = new ByteArrayOutputStream();
-        System.setOut(new PrintStream(out));
-        p.showGuesses();
-        switch(TestUtil.fetchOS()){
+        String actualOut = p.ToStringGuesses();
+        switch (TestUtil.fetchOS()) {
             case MAC:
             case LINUX:
                 String expectedOut = " ===== Your Guesses =====\n" +
-                                    "   A B C D E F G H I J \n" +
-                                    "1  - - - - - - - - - - \n" +
-                                    "2  - - - - - - - - - - \n" +
-                                    "3  - - - - - - - - - - \n" +
-                                    "4  O - - - - - - - - - \n" +
-                                    "5  - - - - - - - - - - \n" +
-                                    "6  - - - - - - - - - - \n" +
-                                    "7  - - - - - - - - - - \n" +
-                                    "8  - - - - - - - - - - \n" +
-                                    "9  - - - - - - - - - - \n" +
-                                    "10 - - - - - - - - - - \n";
-            
-                assertEquals(expectedOut, out.toString());
+                        "   A B C D E F G H I J \n" +
+                        "1  - - - - - - - - - - \n" +
+                        "2  - - - - - - - - - - \n" +
+                        "3  - - - - - - - - - - \n" +
+                        "4  O - - - - - - - - - \n" +
+                        "5  - - - - - - - - - - \n" +
+                        "6  - - - - - - - - - - \n" +
+                        "7  - - - - - - - - - - \n" +
+                        "8  - - - - - - - - - - \n" +
+                        "9  - - - - - - - - - - \n" +
+                        "10 - - - - - - - - - - \n";
+
+                assertEquals(expectedOut, actualOut);
             case WINDOWS:
                 assertTrue(true);
         }
-        //reset stdout
-        System.setOut(new PrintStream(new FileOutputStream(FileDescriptor.out)));
-
     }
-    
-    public void testShowShips() throws Exception {
+
+    public void testToStringShips() throws Exception {
         Player p = new User();
         Computer c = new SimpleComputer();
 
@@ -143,34 +132,30 @@ public class TestPlayer extends TestCase {
 
         p.createAndPlaceShip(2, "test_ship", Ship.Orientation.VERTICAL, new Coordinate('A', 1));
 
-        //redirect stdout to compare output string
-        ByteArrayOutputStream out = new ByteArrayOutputStream();
-        System.setOut(new PrintStream(out));
-        p.showShips();
-        switch(TestUtil.fetchOS()){
+        // redirect stdout to compare output string
+        String actualOut = p.ToStringShips();
+        switch (TestUtil.fetchOS()) {
             case MAC:
             case LINUX:
-                String expectedOut =" ====== Your Board ====== \n" +
-                                    "   A B C D E F G H I J \n" +
-                                    "1  X - - - - - - - - - \n" +
-                                    "2  X - - - - - - - - - \n" +
-                                    "3  - - - - - - - - - - \n" +
-                                    "4  - - - - - - - - - - \n" +
-                                    "5  - - - - - - - - - - \n" +
-                                    "6  - - - - - - - - - - \n" +
-                                    "7  - - - - - - - - - - \n" +
-                                    "8  - - - - - - - - - - \n" +
-                                    "9  - - - - - - - - - - \n" +
-                                    "10 - - - - - - - - - - \n";     
-                assertEquals(expectedOut, out.toString());
+                String expectedOut = " ====== Your Board ====== \n" +
+                        "   A B C D E F G H I J \n" +
+                        "1  X - - - - - - - - - \n" +
+                        "2  X - - - - - - - - - \n" +
+                        "3  - - - - - - - - - - \n" +
+                        "4  - - - - - - - - - - \n" +
+                        "5  - - - - - - - - - - \n" +
+                        "6  - - - - - - - - - - \n" +
+                        "7  - - - - - - - - - - \n" +
+                        "8  - - - - - - - - - - \n" +
+                        "9  - - - - - - - - - - \n" +
+                        "10 - - - - - - - - - - \n";
+                assertEquals(expectedOut, actualOut);
             case WINDOWS:
                 assertTrue(true);
         }
-        // reset stdout
-        System.setOut(new PrintStream(new FileOutputStream(FileDescriptor.out)));
     }
 
-    public void testReset(){
+    public void testReset() {
         Player p = new User();
 
         p.loseShip();

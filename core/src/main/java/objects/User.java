@@ -73,7 +73,7 @@ public class User extends Player {
       try {
         this.createAndPlaceShip(len, ship_name, orientation, head);
         i++;
-        this.getPlayerGrid().showShips();
+        System.out.print(this.getPlayerGrid().ToStringShips());
       } catch (LocationAlreadyOccupiedException e) {
         System.out.println("Overlapping ships detected! Please try again...");
       } catch (LocationOutOfBoundsException e) {
@@ -157,7 +157,7 @@ public class User extends Player {
     Timing.pause(1);
     System.out.println("Here's a board with your guesses again...");
     Timing.pause(1);
-    this.showGuesses();
+    System.out.print(this.ToStringGuesses());
 
     return wasHit;
   }

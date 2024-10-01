@@ -5,6 +5,17 @@ import java.util.TimerTask;
 
 import exceptions.LocationAlreadyGuessedException;
 import exceptions.LocationOutOfBoundsException;
+import objects.Coordinate;
+import objects.Grid;
+import objects.Location;
+import objects.Player;
+import objects.Ship;
+import objects.User;
+import objects.computers.Computer;
+import objects.computers.Computer.ComputerGuess;
+import objects.computers.HunterComputer;
+import util.Timing;
+
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
@@ -24,16 +35,9 @@ import javafx.scene.text.Font;
 import javafx.scene.text.FontPosture;
 import javafx.scene.text.FontWeight;
 import javafx.stage.Stage;
-import objects.Coordinate;
-import objects.Grid;
-import objects.Location;
-import objects.Player;
-import objects.Ship;
-import objects.User;
-import objects.computers.Computer;
-import objects.computers.Computer.ComputerGuess;
-import objects.computers.HunterComputer;
-import util.Timing;
+
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class GameStage extends Stage {
   public enum GameState {
@@ -67,10 +71,12 @@ public class GameStage extends Stage {
 
   private int curShipToPlace = 0;
 
+  private static final Logger logger = LogManager.getLogger(GameState.class);
+
   public GameStage() {
     super();
 
-    System.out.println("Loading GameStage");
+    logger.debug("Loading GameStage");
 
     this.setTitle("Battleship");
 
@@ -141,21 +147,21 @@ public class GameStage extends Stage {
       cleanup();
     });
 
-    System.out.println("Done loading GameStage");
+    logger.debug("Done loading GameStage");
   }
 
   public void cleanup() {
-    System.out.println("Stopping GameWatcher...");
+    logger.debug("Stopping GameWatcher...");
     gameWatcher.cancel();
   }
 
   public void startWatcher() {
-    System.out.println("Starting GameWatcher...");
+    logger.debug("Starting GameWatcher...");
 
     gameWatcher.scheduleAtFixedRate(new TimerTask() {
       @Override
       public void run() {
-        System.out.println("checking...");
+        logger.trace("checking...");
         checkGrid();
       }
     }, new Date(), 500l);
@@ -203,7 +209,7 @@ public class GameStage extends Stage {
       case USER_PLACE_SHIPS:
         // have we placed all of our ships?
         if (curShipToPlace >= User.NUM_STARTING_SHIPS) {
-          System.out.println("All ships placed! Now it's the computer's turn");
+          logger.info("All ships placed! Now it's the computer's turn");
           this.currentState = GameState.COMPUTER_PLACE_SHIPS;
           updateMsgToUser("All ships placed! Now it's the computer's turn");
 
@@ -216,7 +222,7 @@ public class GameStage extends Stage {
             + Player.SHIP_LENGTHS[curShipToPlace]);
 
         if (playerSelected.size() == 1) {
-          System.out.print(playerSelected.get(0) + "\n");
+          logger.trace(playerSelected.get(0) + "\n");
           suggestShipPlacement(playerSelected.get(0), Player.SHIP_LENGTHS[curShipToPlace]);
         } else if (playerSelected.size() < 1 && playerSuggested.size() > 0) {
           this.playerGrid.resetSuggested();
@@ -227,7 +233,7 @@ public class GameStage extends Stage {
           // // TODO can't trust that index 1 won't be the HEAD we selected....
           // // also once selected, LS is no longer "suggested". Need to revisit this
 
-          // System.err.println("invalid square selected, must choose from selected");
+          // logger.error("invalid square selected, must choose from selected");
           // selected.get(1).reset();
           // selected.remove(1);
           // } else {
@@ -244,8 +250,7 @@ public class GameStage extends Stage {
             this.user.createAndPlaceShip(User.SHIP_LENGTHS[curShipToPlace], User.SHIP_NAMES[curShipToPlace], ort,
                 new Coordinate(head.getRow(), head.getCol()));
 
-            // TODO debug only
-            this.user.showShips();
+            logger.debug(this.user.ToStringShips());
 
             // must call shipPlaced AFTER enableInput to enable everything
             // except ship spaces to be selected
@@ -253,9 +258,9 @@ public class GameStage extends Stage {
             this.playerGrid.shipPlaced();
             this.playerGrid.resetSuggested();
             curShipToPlace++;
-            System.out.println("ship placed!");
+            logger.info("ship placed!");
           } catch (Exception e) {
-            System.err.println("uh oh! " + e.getMessage());
+            logger.error("uh oh! " + e.getMessage());
           }
 
         }
@@ -263,8 +268,8 @@ public class GameStage extends Stage {
       case COMPUTER_PLACE_SHIPS:
         Timing.pause(1);
         this.computer.placeShips();
-        this.computer.showShips();
-        System.out.println("computer placed ships!");
+        logger.debug(this.computer.ToStringShips());
+        logger.info("computer placed ships!");
         updateMsgToUser("Computer has placed their ships");
         this.currentState = GameState.USER_MOVE;
         Timing.pause(1);
@@ -280,7 +285,8 @@ public class GameStage extends Stage {
           ComputerGuess cg = this.computer.makeGuess();
           updateMsgToUser("Computer guessed: " + cg.coord);
           this.playerGrid.madeGuess();
-          this.user.showGuesses();
+          logger.debug(this.user.ToStringGuesses());
+
           Timing.pause(1);
           switch (cg.status) {
             case HIT:
@@ -299,9 +305,9 @@ public class GameStage extends Stage {
           }
           Timing.pause(1);
         } catch (LocationOutOfBoundsException loobe) {
-          System.err.println("uh oh! " + loobe.getMessage());
+          logger.error("uh oh! " + loobe.getMessage());
         } catch (LocationAlreadyGuessedException lage) {
-          System.err.println("uh oh! " + lage.getMessage());
+          logger.error("uh oh! " + lage.getMessage());
         }
 
         if (user.getNumRemainingShips() == 0) {
@@ -320,7 +326,7 @@ public class GameStage extends Stage {
           try {
             Location.Status result = this.user.makeGuess(c);
             this.computerGrid.madeGuess(c, result);
-            this.user.showGuesses();
+            logger.debug(this.user.ToStringGuesses());
 
             switch (result) {
               case HIT:
@@ -340,9 +346,9 @@ public class GameStage extends Stage {
             Timing.pause(1);
 
           } catch (LocationOutOfBoundsException loobe) {
-            System.err.println("uh oh! " + loobe.getMessage());
+            logger.error("uh oh! " + loobe.getMessage());
           } catch (LocationAlreadyGuessedException lage) {
-            System.err.println("uh oh! " + lage.getMessage());
+            logger.error("uh oh! " + lage.getMessage());
           }
 
           if (computer.getNumRemainingShips() == 0) {
@@ -386,7 +392,7 @@ public class GameStage extends Stage {
     final int head_col = head.getCol();
 
     Coordinate head_coord = new Coordinate(head_row, head_col);
-    System.out.println("selected head coord: " + head_coord);
+    logger.info("selected head coord: " + head_coord);
 
     // horizontal check
     int hcol_left = head_col - remaining_ship_len;
@@ -403,7 +409,7 @@ public class GameStage extends Stage {
         new Coordinate(vrow_down, head_col) };
 
     for (Coordinate c : coords) {
-      System.out.println("maybe suggest coord: " + c);
+      logger.debug("maybe suggest coord: " + c);
       int grid_row = c.getGridRow();
       int grid_col = c.getGridCol();
       if (Grid.withinBounds(grid_row, grid_col)) {
