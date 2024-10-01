@@ -33,6 +33,7 @@
     <junit.version>4.13.2</junit.version>
     <javafx.version>11</javafx.version>
     <javafx.plugin.version>0.0.8</javafx.plugin.version>
+    <log4j.version>2.17.0</log4j.version>
   </properties>
 
   <dependencies>
@@ -107,8 +108,18 @@
       <artifactId>javafx-controls</artifactId>
       <version>${javafx.version}</version>
     </dependency>
-  </dependencies>
+    <dependency>
+      <groupId>org.apache.logging.log4j</groupId>
+      <artifactId>log4j-api</artifactId>
+      <version>${log4j.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.logging.log4j</groupId>
+      <artifactId>log4j-core</artifactId>
+      <version>${log4j.version}</version>
+    </dependency>
 
+  </dependencies>
   <build>
     <plugins>
       <plugin>

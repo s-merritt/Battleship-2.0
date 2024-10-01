@@ -12,6 +12,9 @@ import objects.Coordinate;
 import objects.Grid;
 import objects.Location;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
 public class GameGridPane extends GridPane {
   public static final int MAX_ROWS = 10;
 
@@ -27,6 +30,8 @@ public class GameGridPane extends GridPane {
 
   // this is the "real" grid where the game is played
   private final Grid realGrid;
+
+  private static final Logger logger = LogManager.getLogger(GameGridPane.class);
 
   public GameGridPane(Grid realGrid) {
     super();
@@ -106,7 +111,7 @@ public class GameGridPane extends GridPane {
       }
 
     } catch (LocationOutOfBoundsException loobe) {
-      System.err.println("Attempting to suggest invalid location!");
+      logger.error("Attempting to suggest invalid location!");
     }
   }
 
@@ -133,9 +138,9 @@ public class GameGridPane extends GridPane {
       for (int col = 0; col < MAX_COLS; col++) {
         Coordinate c = new Coordinate(row, col);
         Location l = this.realGrid.at(c);
-        // System.out.println("checking Location at " + c + "; " + l.toString());
+        logger.trace("checking Location at " + c + "; " + l.toString());
         if (l.hasShip()) {
-          // System.out.println("marking ship at " + c);
+          logger.trace("marking ship at " + c);
           this.at(c).markShip();
 
           // disable input here too
@@ -224,10 +229,10 @@ public class GameGridPane extends GridPane {
       @Override
       public void handle(MouseEvent t) {
         if (ls.isSelected()) {
-          System.out.println("unselected [" + ls.getRow() + ", " + ls.getCol() + "]");
+          logger.info("unselected [" + ls.getRow() + ", " + ls.getCol() + "]");
           ls.reset();
         } else {
-          System.out.println("selected [" + ls.getRow() + ", " + ls.getCol() + "]");
+          logger.info("selected [" + ls.getRow() + ", " + ls.getCol() + "]");
           ls.select();
         }
       }
