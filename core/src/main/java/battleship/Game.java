@@ -3,8 +3,12 @@ package battleship;
 import util.Timing;
 
 import objects.computers.*;
-import objects.computers.Computer.ComputerGuess;
+import objects.users.ConsoleUser;
+import exceptions.LocationAlreadyGuessedException;
+import exceptions.LocationOutOfBoundsException;
 import objects.*;
+
+import static objects.Location.Status;
 
 /**
  * @class Game
@@ -16,7 +20,7 @@ import objects.*;
 public class Game {
 
   private Computer computer;
-  private User user;
+  private ConsoleUser user;
 
   /**
    * keeps track of whose turn it is
@@ -30,7 +34,7 @@ public class Game {
    */
   public Game() {
     this.computer = new HunterComputer();
-    this.user = new User();
+    this.user = new ConsoleUser();
 
     this.computer.setOpponentPlayer(this.user);
     this.user.setOpponentPlayer(this.computer);
@@ -76,7 +80,7 @@ public class Game {
     this.userTurn = !this.userTurn;
   }
 
-  public void doUserTurn() {
+  public boolean doUserTurn() {
     System.out.println("Your turn to guess!");
     Timing.pause(1);
     System.out.println("Here's what you've guessed so far:");
@@ -85,38 +89,79 @@ public class Game {
     System.out.println(this.computer.getPlayerGrid().ToStringGuesses());
     Timing.pause(2);
 
-    while (this.user.GetUserGuess() && CheckWin() == 0)
-      ;
+    Status result;
+    while (true) {
+      Coordinate guess = this.user.getNextGuess();
+      try {
+        result = this.user.makeGuess(guess);
+        break;
+      } catch (LocationOutOfBoundsException e) {
+        System.out.println("That coordinate is out of bounds! Try again...");
+        Timing.pause(1);
+      } catch (LocationAlreadyGuessedException e) {
+        System.out.println("You already guessed that coordinate! Try again...");
+        Timing.pause(1);
+      }
+    }
+
+    boolean wasHit = false;
+    if (result == Status.HIT) {
+      wasHit = true;
+      System.out.println("HIT, you get to go again!");
+    } else if (result == Status.MISS) {
+      System.out.println("MISS, your turn is over...");
+    } else {
+      // error
+      System.out.println("Something went wrong!");
+      System.exit(1);
+    }
+    Timing.pause(1);
+    System.out.println("Here's a board with your guesses again...");
+    Timing.pause(1);
+    System.out.print(this.user.ToStringGuesses());
+
+    return wasHit;
   }
 
-  public void doComputerTurn() {
+  public boolean doComputerTurn() {
     System.out.println("Now it's the computer's turn.");
     boolean madeHit = false;
-    do {
-      Timing.pause(1);
+    Coordinate guess = null;
+    Status result;
+    while (true) {
       try {
-        ComputerGuess cg = this.computer.makeGuess();
+        guess = this.computer.getNextGuess();
         Timing.pause(1);
-        if (cg.status == Location.Status.HIT) {
-          System.out.println("HIT! They get to go again.");
-          madeHit = true;
-        } else {
-          System.out.println("MISS! That's the end of their turn");
-          madeHit = false;
-        }
+        System.out.println("Computer guess: " + guess);
+        result = this.computer.makeGuess(guess);
+        break;
       } catch (Exception e) {
-
+        // no need to tell the user, just try it again
       }
-      Timing.pause(1);
+    }
 
-      System.out.println("Here's what the computer has guessed...");
-      Timing.pause(1);
+    Timing.pause(1);
 
-      System.out.println("==== Computer's Guesses ====");
-      System.out.println(this.user.getPlayerGrid().ToStringGuesses());
+    if (result == Location.Status.HIT) {
+      System.out.println("HIT! They get to go again.");
+      madeHit = true;
+    } else {
+      System.out.println("MISS! That's the end of their turn");
+      madeHit = false;
+    }
 
-      Timing.pause(2);
-    } while (madeHit && CheckWin() == 0);
+    // computer should check the results to determine
+    // what it's next guess should be
+    this.computer.analyzeResult(guess, result);
+
+    System.out.println("Here's what the computer has guessed...");
+    Timing.pause(1);
+
+    System.out.println("==== Computer's Guesses ====");
+    System.out.println(this.user.getPlayerGrid().ToStringGuesses());
+
+    Timing.pause(2);
+    return madeHit;
   }
 
   /**
@@ -135,15 +180,20 @@ public class Game {
     while (true) {
       // do game
       if (isUserTurn()) {
-        doUserTurn();
-        if (CheckWin() == 1)
-          break;
+        if (doUserTurn()) {
+          if (CheckWin() == 1)
+            break;
+        } else {
+          SwitchTurns();
+        }
       } else {
-        doComputerTurn();
-        if (CheckWin() == -1)
-          break;
+        if (doComputerTurn()) {
+          if (CheckWin() == -1)
+            break;
+        } else {
+          SwitchTurns();
+        }
       }
-      SwitchTurns();
     }
 
     System.out.println("\n==== GAME OVER ====");

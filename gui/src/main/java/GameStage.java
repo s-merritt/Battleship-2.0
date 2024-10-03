@@ -10,9 +10,9 @@ import objects.Grid;
 import objects.Location;
 import objects.Player;
 import objects.Ship;
-import objects.User;
+import objects.Location.Status;
 import objects.computers.Computer;
-import objects.computers.Computer.ComputerGuess;
+import objects.users.ConsoleUser;
 import objects.computers.HunterComputer;
 import util.Timing;
 
@@ -61,7 +61,7 @@ public class GameStage extends Stage {
 
   private GameGridPane computerGrid;
 
-  private User user;
+  private ConsoleUser user;
 
   private Computer computer;
 
@@ -80,7 +80,7 @@ public class GameStage extends Stage {
 
     this.setTitle("Battleship");
 
-    this.user = new User();
+    this.user = new ConsoleUser();
     this.computer = new HunterComputer();
 
     this.computer.setOpponentPlayer(user);
@@ -208,7 +208,7 @@ public class GameStage extends Stage {
         break;
       case USER_PLACE_SHIPS:
         // have we placed all of our ships?
-        if (curShipToPlace >= User.NUM_STARTING_SHIPS) {
+        if (curShipToPlace >= ConsoleUser.NUM_STARTING_SHIPS) {
           logger.info("All ships placed! Now it's the computer's turn");
           this.currentState = GameState.COMPUTER_PLACE_SHIPS;
           updateMsgToUser("All ships placed! Now it's the computer's turn");
@@ -247,7 +247,8 @@ public class GameStage extends Stage {
           }
 
           try {
-            this.user.createAndPlaceShip(User.SHIP_LENGTHS[curShipToPlace], User.SHIP_NAMES[curShipToPlace], ort,
+            this.user.createAndPlaceShip(ConsoleUser.SHIP_LENGTHS[curShipToPlace],
+                ConsoleUser.SHIP_NAMES[curShipToPlace], ort,
                 new Coordinate(head.getRow(), head.getCol()));
 
             logger.debug(this.user.ToStringShips());
@@ -282,13 +283,14 @@ public class GameStage extends Stage {
         Timing.pause(1);
 
         try {
-          ComputerGuess cg = this.computer.makeGuess();
-          updateMsgToUser("Computer guessed: " + cg.coord);
+          Coordinate comGuess = this.computer.getNextGuess();
+          updateMsgToUser("Computer guessed: " + comGuess);
+          Status result = this.computer.makeGuess(comGuess);
           this.playerGrid.madeGuess();
           logger.debug(this.user.ToStringGuesses());
 
           Timing.pause(1);
-          switch (cg.status) {
+          switch (result) {
             case HIT:
               updateMsgToUser("That was a HIT!");
               break;

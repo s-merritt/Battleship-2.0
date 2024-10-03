@@ -83,6 +83,10 @@ public abstract class Player implements Resettable {
     this.playerGrid.setShip(this.ships.get(this.shipID));
   }
 
+  public int numShipsPlaced() {
+    return this.ships.size();
+  }
+
   /**
    * Player's Grid getter
    */
@@ -219,6 +223,8 @@ public abstract class Player implements Resettable {
   }
 
   public abstract void placeShips();
+
+  public abstract Coordinate getNextGuess();
 
   /**
    * Resets the Player's data to what it would be at the start of the game

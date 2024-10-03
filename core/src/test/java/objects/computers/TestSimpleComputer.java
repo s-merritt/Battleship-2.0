@@ -40,7 +40,7 @@ public class TestSimpleComputer extends TestCase {
     SimpleComputer sc = new SimpleComputer();
     sc.setOpponentPlayer(new SimpleComputer());
 
-    sc.makeGuess();
+    sc.makeGuess(sc.getNextGuess());
     assertEquals(1, sc.getNumMisses());
 
     // check opponent Player's Grid for a miss

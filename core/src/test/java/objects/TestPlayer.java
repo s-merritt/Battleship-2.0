@@ -6,6 +6,7 @@ import junit.framework.Test;
 import junit.framework.TestCase;
 import junit.framework.TestSuite;
 import objects.computers.*;
+import objects.users.ConsoleUser;
 
 /**
  * Unit tests for objects.Player
@@ -28,7 +29,7 @@ public class TestPlayer extends TestCase {
     }
 
     public void testConstructor() {
-        Player p = new User();
+        Player p = new ConsoleUser();
 
         assertEquals(0, p.getNumHits());
         assertEquals(0, p.getNumMisses());
@@ -38,7 +39,7 @@ public class TestPlayer extends TestCase {
     }
 
     public void testSetOpponent() {
-        Player p = new User();
+        Player p = new ConsoleUser();
         Computer c = new SimpleComputer();
 
         p.setOpponentPlayer(c);
@@ -49,7 +50,7 @@ public class TestPlayer extends TestCase {
     }
 
     public void testMakeGuess() throws Exception {
-        Player p = new User();
+        Player p = new ConsoleUser();
         Computer c = new SimpleComputer();
 
         c.createAndPlaceShip(3, "test_ship", Ship.Orientation.VERTICAL, new Coordinate('A', 1));
@@ -72,14 +73,14 @@ public class TestPlayer extends TestCase {
     }
 
     public void testNumShips() throws Exception {
-        Player p = new User();
+        Player p = new ConsoleUser();
         p.loseShip();
 
         assertEquals(4, p.getNumRemainingShips());
     }
 
     public void testShipPlacement() throws Exception {
-        Player p = new User();
+        Player p = new ConsoleUser();
 
         p.createAndPlaceShip(2, "test_ship", Ship.Orientation.VERTICAL, new Coordinate('A', 1));
 
@@ -92,7 +93,7 @@ public class TestPlayer extends TestCase {
     }
 
     public void testToStringGuesses() throws Exception {
-        Player p = new User();
+        Player p = new ConsoleUser();
         Computer c = new SimpleComputer();
 
         p.setOpponentPlayer(c);
@@ -124,7 +125,7 @@ public class TestPlayer extends TestCase {
     }
 
     public void testToStringShips() throws Exception {
-        Player p = new User();
+        Player p = new ConsoleUser();
         Computer c = new SimpleComputer();
 
         p.setOpponentPlayer(c);
@@ -156,7 +157,7 @@ public class TestPlayer extends TestCase {
     }
 
     public void testReset() {
-        Player p = new User();
+        Player p = new ConsoleUser();
 
         p.loseShip();
         p.incrementHits();
