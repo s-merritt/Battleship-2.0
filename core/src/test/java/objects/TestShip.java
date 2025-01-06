@@ -25,7 +25,7 @@ public class TestShip extends TestCase {
     }
 
     public void testConstructor() {
-        Ship s = new Ship(1, 3, "test_ship", Ship.Orientation.HORIZONTAL, new Coordinate('B', 4));
+        Ship s = new Ship(3, "test_ship", Ship.Orientation.HORIZONTAL, new Coordinate('B', 4));
 
         assertEquals(1, s.getID());
         assertEquals(3, s.getLength());
@@ -35,13 +35,13 @@ public class TestShip extends TestCase {
     }
 
     public void testSetHead() {
-        Ship s = new Ship(1, 3, "test_ship", Ship.Orientation.HORIZONTAL, new Coordinate('B', 4));
+        Ship s = new Ship(3, "test_ship", Ship.Orientation.HORIZONTAL, new Coordinate('B', 4));
         s.setHead(new Coordinate('A', 1));
         assertEquals(new Coordinate('A', 1), s.getHead());
     }
 
     public void testHealth() {
-        Ship s = new Ship(1, 3, "test_ship", Ship.Orientation.HORIZONTAL, new Coordinate('B', 4));
+        Ship s = new Ship(3, "test_ship", Ship.Orientation.HORIZONTAL, new Coordinate('B', 4));
 
         // check that ship is NOT sunk yet...
         assertFalse(s.isSunk());
@@ -56,7 +56,7 @@ public class TestShip extends TestCase {
     }
 
     public void testReset() {
-        Ship s = new Ship(1, 3, "test_ship", Ship.Orientation.HORIZONTAL, new Coordinate('B', 4));
+        Ship s = new Ship(3, "test_ship", Ship.Orientation.HORIZONTAL, new Coordinate('B', 4));
 
         s.shipPlaced();
         s.decrementHealth();

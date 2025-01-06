@@ -36,9 +36,6 @@ public class Game {
     this.computer = new HunterComputer();
     this.user = new ConsoleUser();
 
-    this.computer.setOpponentPlayer(this.user);
-    this.user.setOpponentPlayer(this.computer);
-
     this.userTurn = true; // user goes first for now, randomize this later
   }
 
@@ -93,7 +90,8 @@ public class Game {
     while (true) {
       Coordinate guess = this.user.getNextGuess();
       try {
-        result = this.user.makeGuess(guess);
+        result = this.computer.receiveGuess(guess);
+        this.user.updateGuessGrid(guess, result);
         break;
       } catch (LocationOutOfBoundsException e) {
         System.out.println("That coordinate is out of bounds! Try again...");
@@ -107,8 +105,10 @@ public class Game {
     boolean wasHit = false;
     if (result == Status.HIT) {
       wasHit = true;
+      user.incrementHits();
       System.out.println("HIT, you get to go again!");
     } else if (result == Status.MISS) {
+      user.incrementMisses();
       System.out.println("MISS, your turn is over...");
     } else {
       // error
@@ -131,22 +131,23 @@ public class Game {
     while (true) {
       try {
         guess = this.computer.getNextGuess();
-        Timing.pause(1);
-        System.out.println("Computer guess: " + guess);
-        result = this.computer.makeGuess(guess);
+        result = this.user.receiveGuess(guess);
+        this.computer.updateGuessGrid(guess, result);
         break;
       } catch (Exception e) {
         // no need to tell the user, just try it again
       }
     }
-
+    System.out.println("Computer guess: " + guess);
     Timing.pause(1);
 
     if (result == Location.Status.HIT) {
       System.out.println("HIT! They get to go again.");
+      this.computer.incrementHits();
       madeHit = true;
     } else {
       System.out.println("MISS! That's the end of their turn");
+      this.computer.incrementMisses();
       madeHit = false;
     }
 

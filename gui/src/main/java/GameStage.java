@@ -83,9 +83,6 @@ public class GameStage extends Stage {
     this.user = new ConsoleUser();
     this.computer = new HunterComputer();
 
-    this.computer.setOpponentPlayer(user);
-    this.user.setOpponentPlayer(computer);
-
     this.currentState = GameState.START;
 
     // add player's grid
@@ -285,7 +282,8 @@ public class GameStage extends Stage {
         try {
           Coordinate comGuess = this.computer.getNextGuess();
           updateMsgToUser("Computer guessed: " + comGuess);
-          Status result = this.computer.makeGuess(comGuess);
+          Status result = this.user.receiveGuess(comGuess);
+          this.computer.updateGuessGrid(comGuess, result);
           this.playerGrid.madeGuess();
           logger.debug(this.user.ToStringGuesses());
 
@@ -326,7 +324,8 @@ public class GameStage extends Stage {
           updateMsgToUser("You guessed: " + c);
           Timing.pause(1);
           try {
-            Location.Status result = this.user.makeGuess(c);
+            Location.Status result = this.computer.receiveGuess(c);
+            this.user.updateGuessGrid(c, result);
             this.computerGrid.madeGuess(c, result);
             logger.debug(this.user.ToStringGuesses());
 

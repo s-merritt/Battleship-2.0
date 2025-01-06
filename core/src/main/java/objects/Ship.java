@@ -51,8 +51,15 @@ public class Ship implements Resettable {
    */
   private int id;
 
+  private static int COUNTER = 0;
+
+  public Ship(int length, String name) {
+    this.health = this.length = length;
+    this.name = name;
+  }
+
   /**
-   * Constructs a ship
+   * Constructs a ship with a given head Coordinate and orientation
    * 
    * @param id
    * @param length
@@ -60,8 +67,8 @@ public class Ship implements Resettable {
    * @param orientation
    * @param head
    */
-  public Ship(int id, int length, String name, Orientation orientation, Coordinate head) {
-    this.id = id;
+  public Ship(int length, String name, Orientation orientation, Coordinate head) {
+    this.id = ++COUNTER;
     this.status = Status.UNPLACED;
     this.health = this.length = length;
     this.name = name;
@@ -79,6 +86,15 @@ public class Ship implements Resettable {
   }
 
   /**
+   * head coordinate setter
+   * 
+   * @param head
+   */
+  public void setHead(Coordinate head) {
+    this.head = head;
+  }
+
+  /**
    * ID getter
    * 
    * @return id
@@ -92,6 +108,15 @@ public class Ship implements Resettable {
    */
   public Orientation getOrientation() {
     return this.orientation;
+  }
+
+  /**
+   * Set the Orientation of this Ship
+   * 
+   * @param orientation
+   */
+  public void setOrientation(Orientation orientation) {
+    this.orientation = orientation;
   }
 
   /**
@@ -154,15 +179,6 @@ public class Ship implements Resettable {
    */
   public void shipPlaced() {
     this.status = Status.PLACED;
-  }
-
-  /**
-   * head coordinate setter
-   * 
-   * @param head
-   */
-  public void setHead(Coordinate head) {
-    this.head = head;
   }
 
   /**

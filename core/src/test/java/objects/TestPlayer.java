@@ -35,41 +35,6 @@ public class TestPlayer extends TestCase {
         assertEquals(0, p.getNumMisses());
         assertEquals(5, p.getNumRemainingShips());
         assertNotNull(p.getPlayerGrid());
-        assertNull(p.getOpponentPlayer());
-    }
-
-    public void testSetOpponent() {
-        Player p = new ConsoleUser();
-        Computer c = new SimpleComputer();
-
-        p.setOpponentPlayer(c);
-        c.setOpponentPlayer(p);
-
-        assertEquals(c, p.getOpponentPlayer());
-        assertEquals(p, c.getOpponentPlayer());
-    }
-
-    public void testMakeGuess() throws Exception {
-        Player p = new ConsoleUser();
-        Computer c = new SimpleComputer();
-
-        c.createAndPlaceShip(3, "test_ship", Ship.Orientation.VERTICAL, new Coordinate('A', 1));
-
-        p.setOpponentPlayer(c);
-        c.setOpponentPlayer(p);
-
-        // MISS
-        p.makeGuess(new Coordinate('A', 4));
-        assertEquals(1, p.getNumMisses());
-
-        // HIT
-        p.makeGuess(new Coordinate('A', 1));
-        assertEquals(1, p.getNumHits());
-
-        // sink ship
-        p.makeGuess(new Coordinate('A', 2));
-        p.makeGuess(new Coordinate('A', 3));
-        assertEquals(4, p.getOpponentPlayer().getNumRemainingShips());
     }
 
     public void testNumShips() throws Exception {
@@ -96,10 +61,9 @@ public class TestPlayer extends TestCase {
         Player p = new ConsoleUser();
         Computer c = new SimpleComputer();
 
-        p.setOpponentPlayer(c);
-        c.setOpponentPlayer(p);
+        Coordinate guess = new Coordinate('A', 4);
 
-        p.makeGuess(new Coordinate('A', 4));
+        p.updateGuessGrid(guess, c.receiveGuess(guess));
 
         String actualOut = p.ToStringGuesses();
         switch (TestUtil.fetchOS()) {
@@ -126,10 +90,6 @@ public class TestPlayer extends TestCase {
 
     public void testToStringShips() throws Exception {
         Player p = new ConsoleUser();
-        Computer c = new SimpleComputer();
-
-        p.setOpponentPlayer(c);
-        c.setOpponentPlayer(p);
 
         p.createAndPlaceShip(2, "test_ship", Ship.Orientation.VERTICAL, new Coordinate('A', 1));
 
@@ -168,6 +128,5 @@ public class TestPlayer extends TestCase {
         assertTrue(p.getNumMisses() == 0);
         assertTrue(p.getNumRemainingShips() == 5);
         assertNotNull(p.getPlayerGrid());
-        assertNull(p.getOpponentPlayer());
     }
 }

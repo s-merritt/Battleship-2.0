@@ -90,7 +90,7 @@ public class HunterComputer extends Computer {
     for (Coordinate coord : temp) {
       // check if the Coordinate will be a valid guess, remove it if it is not
       try {
-        this.opponent.getPlayerGrid().PeekLocation(coord);
+        this.guessGrid.PeekLocation(coord);
 
         // if passed through try-catch, must be valid coordiante
         this.nextGuesses.push(coord);
