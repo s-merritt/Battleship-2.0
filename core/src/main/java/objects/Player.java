@@ -85,12 +85,12 @@ public abstract class Player implements Resettable {
   public void createAndPlaceShip(int length, String name, Ship.Orientation orientation, Coordinate head)
       throws LocationAlreadyOccupiedException, LocationOutOfBoundsException {
 
-    // create new ship and add to hasmap
+    // create new ship and add to hashmap
     Ship s = new Ship(length, name, orientation, head);
-    this.ships.put(s.getID(), s);
 
     // attempt to place ship
-    this.playerGrid.setShip(this.ships.get(s.getID()));
+    this.playerGrid.setShip(s);
+    this.ships.put(s.getID(), s);
   }
 
   /**
