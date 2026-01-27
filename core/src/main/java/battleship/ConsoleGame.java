@@ -1,12 +1,14 @@
 package battleship;
 
 import exceptions.LocationAlreadyGuessedException;
+import exceptions.LocationAlreadyOccupiedException;
 import exceptions.LocationOutOfBoundsException;
 import game.GameStateMachine;
 import game.GameStateMachine.*;
 import game.GameStateMachine.GameState.FuncType;
 import objects.Coordinate;
 import objects.Location.Status;
+import objects.Ship;
 import objects.computers.Computer;
 import objects.computers.HunterComputer;
 import objects.users.ConsoleUser;
@@ -35,9 +37,48 @@ public class ConsoleGame {
 
     // register various functions with the StateMachine
     GSUserPlaceShips userPlaceShips = new GSUserPlaceShips(gameMachine_);
+    userPlaceShips.register(FuncType.ENTRY, () -> {
+      System.out.println("It's time for you to place your ships.");
+      Timing.pause(1);
+      System.out.println("We'll start with the largest one and work our way down.");
+      Timing.pause(1);
+      System.out.println(
+          "You will provide a coordinate and orientation for the ship. The ship will placed starting at that coordinate, and place it in the direction that you specified (top-down for vertical ships, left-right for horizontal ships).");
+      Timing.pause(2);
+      System.out.println(
+          "We'll check to make sure that the ship can be placed there first; if the spot you chose was invalid, you can try again");
+      Timing.pause(1);
+      return true;
+    });
     userPlaceShips.register(FuncType.LOOP, () -> {
-      // TODO refactor ConsoleUser to place ship one at a time
-      user_.placeShips();
+      Ship s = user_.getNextUnplacedShip();
+      if (s != null) {
+        // user has another ship to place
+        System.out.println("Placing ship of length " + s.getLength() + ", " + s.getName());
+        Timing.pause(1);
+
+        // get next placement from user. If cannot place, try again in next loop
+        final var co = user_.getNextShipLocation();
+        try {
+          user_.placeShip(s, co.orientation, co.coordinate);
+        } catch (LocationAlreadyOccupiedException e) {
+          System.out.println("Overlapping ships detected! Please try again...");
+          return false;
+        } catch (LocationOutOfBoundsException e) {
+          System.out.println("Ship placement was outside of the grid! Please try again...");
+          return false;
+        }
+        // success!
+        System.out.print(user_.ToStringShips());
+        return true;
+      }
+
+      // shouldn't get this far
+      return true;
+    });
+    userPlaceShips.register(FuncType.EXIT, () -> {
+      System.out.println("All ships placed!");
+      Timing.pause(1);
       return true;
     });
     gameMachine_.registerGameState(userPlaceShips.LABEL, userPlaceShips);
@@ -45,13 +86,29 @@ public class ConsoleGame {
     GSComputerPlaceShips compPlaceShips = new GSComputerPlaceShips(gameMachine_);
     compPlaceShips.register(FuncType.ENTRY, () -> {
       System.out.println("Now it's the computers turn to place its ships.");
+      Timing.pause(1);
       return true;
     });
     compPlaceShips.register(FuncType.LOOP, () -> {
-      // TODO refactor Computer to place ship one at a time
-      System.out.println("Calling computer.placeShips");
-      computer_.placeShips();
-      System.out.println("done calling computer.placeShips");
+      Ship s = computer_.getNextUnplacedShip();
+      if (s != null) {
+        // try to place ship. On fail we try again in the next loop
+        final var co = computer_.getNextShipLocation();
+        try {
+          computer_.placeShip(s, co.orientation, co.coordinate);
+        } catch (LocationAlreadyOccupiedException | LocationOutOfBoundsException e) {
+          return false;
+        }
+        // success!
+        return true;
+      }
+
+      // shouldn't get this far
+      return true;
+    });
+    compPlaceShips.register(FuncType.EXIT, () -> {
+      System.out.println("Computer finished placing their ships!");
+      Timing.pause(1);
       return true;
     });
     gameMachine_.registerGameState(compPlaceShips.LABEL, compPlaceShips);
@@ -67,7 +124,6 @@ public class ConsoleGame {
     userMove.register(FuncType.LOOP, () -> {
       System.out.println("Here's what you've guessed so far:");
       Timing.pause(1);
-      System.out.println("==== Your Guesses ====");
       System.out.print(user_.ToStringGuesses());
       Timing.pause(2);
 

@@ -48,6 +48,16 @@ public abstract class Computer extends Player {
     return !this.nextGuesses.isEmpty();
   }
 
+  @Override
+  public CoordOrt getNextShipLocation() {
+    // pick a random head/orientation
+    Coordinate head = new Coordinate(rand.nextInt(10), rand.nextInt(10));
+    Orientation ort = rand.nextInt(2) == 0 ? Orientation.HORIZONTAL : Orientation.VERTICAL;
+
+    // if we got this far, success!
+    return new CoordOrt(head, ort);
+  }
+
   /**
    * Computer places their ships randomly on the board
    */
@@ -58,7 +68,7 @@ public abstract class Computer extends Player {
       int len = SHIP_LENGTHS[i];
       String ship_name = SHIP_NAMES[i];
       Coordinate head = new Coordinate(rand.nextInt(10), rand.nextInt(10));
-      Orientation orientation = Orientation.HORIZONTAL;
+      Orientation orientation = rand.nextInt(2) == 0 ? Orientation.HORIZONTAL : Orientation.VERTICAL;
 
       // try to place the ship, only increment the counter if we succeed, else the
       // computer will have to try again

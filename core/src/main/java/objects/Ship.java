@@ -54,6 +54,8 @@ public class Ship implements Resettable {
   private static int COUNTER = 0;
 
   public Ship(int length, String name) {
+    this.id = ++COUNTER;
+    this.status = Status.UNPLACED;
     this.health = this.length = length;
     this.name = name;
   }

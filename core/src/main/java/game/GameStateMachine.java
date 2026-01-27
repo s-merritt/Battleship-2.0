@@ -298,6 +298,7 @@ public class GameStateMachine implements Runnable, Resettable {
       }
 
       if (gsm_.user_.numShipsPlaced() == Player.NUM_STARTING_SHIPS) {
+        logger.debug("User completed ship placement. Moving on.");
         return GameStateLabel.COMPUTER_PLACE_SHIPS;
       }
       return LABEL;
@@ -316,12 +317,12 @@ public class GameStateMachine implements Runnable, Resettable {
     public GameStateLabel onLoop() {
       logger.trace("Entering loop of ComputerPlaceShips state");
 
-      // TODO: refactor computer.placeShips to operate one at a time
       loopSupplier_.get();
 
-      logger.trace("num comp ships placed: " + gsm_.computer_.numShipsPlaced());
+      logger.trace("Computer num ships placed: " + gsm_.computer_.numShipsPlaced());
 
       if (gsm_.computer_.numShipsPlaced() == Player.NUM_STARTING_SHIPS) {
+        logger.debug("Computer completed ship placement. Moving on.");
         return GameStateLabel.USER_MOVE;
       }
       return LABEL;

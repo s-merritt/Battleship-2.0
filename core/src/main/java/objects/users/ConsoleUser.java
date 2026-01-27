@@ -7,7 +7,6 @@ import exceptions.LocationOutOfBoundsException;
 import objects.Coordinate;
 import objects.Grid;
 import objects.Player;
-import objects.Ship;
 import objects.Ship.Orientation;
 import util.Timing;
 
@@ -16,6 +15,46 @@ public class ConsoleUser extends User {
 
   public ConsoleUser() {
     super();
+  }
+
+  @Override
+  public CoordOrt getNextShipLocation() {
+    boolean valid = false;
+    Coordinate head = new Coordinate(-1, -1);
+    while (!valid) {
+      System.out.println("Enter a coordinate (e.g. A1 or a1)");
+      String raw_coord = ConsoleUser.IN.next();
+
+      head = parseRawCoordinate(raw_coord.toUpperCase());
+
+      if (head != null) {
+        valid = true;
+      } else {
+        System.out.println("Please try again");
+      }
+    }
+
+    valid = false;
+    Orientation orientation = Orientation.HORIZONTAL;
+    ConsoleUser.IN.nextLine(); // eat up new line character
+    while (!valid) {
+      System.out.println("Now enter an orientation: v (for vertical) or h (for horizontal)");
+
+      String orien_input = ConsoleUser.IN.next();
+
+      if (orien_input.equals("v")) {
+        orientation = Orientation.VERTICAL;
+        valid = true;
+      } else if (orien_input.equals("h")) {
+        orientation = Orientation.HORIZONTAL;
+        valid = true;
+      } else {
+        System.out.println("Invalid orientation, please try again");
+      }
+    }
+
+    // if we got this far, success!
+    return new CoordOrt(head, orientation);
   }
 
   @Override
@@ -53,7 +92,7 @@ public class ConsoleUser extends User {
       }
 
       valid = false;
-      Ship.Orientation orientation = Orientation.HORIZONTAL;
+      Orientation orientation = Orientation.HORIZONTAL;
       ConsoleUser.IN.nextLine(); // eat up new line character
       while (!valid) {
         System.out.println("Now enter an orientation: v (for vertical) or h (for horizontal)");
@@ -61,10 +100,10 @@ public class ConsoleUser extends User {
         String orien_input = ConsoleUser.IN.next();
 
         if (orien_input.equals("v")) {
-          orientation = Ship.Orientation.VERTICAL;
+          orientation = Orientation.VERTICAL;
           valid = true;
         } else if (orien_input.equals("h")) {
-          orientation = Ship.Orientation.HORIZONTAL;
+          orientation = Orientation.HORIZONTAL;
           valid = true;
         } else {
           System.out.println("Invalid orientation, please try again");
@@ -122,7 +161,7 @@ public class ConsoleUser extends User {
     try {
       row = Integer.parseInt(raw_row);
     } catch (NumberFormatException e) {
-      System.out.println("Invalid Coordiante, given row is not an integer!");
+      System.out.println("Invalid Coordinate, given row is not an integer!");
       return null;
     }
 

@@ -7,6 +7,7 @@ import exceptions.LocationAlreadyGuessedException;
 import exceptions.LocationAlreadyOccupiedException;
 import exceptions.LocationOutOfBoundsException;
 import interfaces.Resettable;
+import objects.Ship.Orientation;
 
 /**
  * Abstract Player class, contains important player data for the game
@@ -82,13 +83,21 @@ public abstract class Player implements Resettable {
       return null;
   }
 
-  public void createAndPlaceShip(int length, String name, Ship.Orientation orientation, Coordinate head)
+  public void createAndPlaceShip(int length, String name, Orientation orientation, Coordinate head)
       throws LocationAlreadyOccupiedException, LocationOutOfBoundsException {
 
     // create new ship and add to hashmap
-    Ship s = new Ship(length, name, orientation, head);
+    Ship s = new Ship(length, name);
 
     // attempt to place ship
+    placeShip(s, orientation, head);
+  }
+
+  public void placeShip(Ship s, Orientation ort, Coordinate head)
+      throws LocationAlreadyOccupiedException, LocationOutOfBoundsException {
+    s.setOrientation(ort);
+    s.setHead(head);
+
     this.playerGrid.setShip(s);
     this.ships.put(s.getID(), s);
   }
@@ -236,6 +245,9 @@ public abstract class Player implements Resettable {
     return str;
   }
 
+  public abstract CoordOrt getNextShipLocation();
+
+  @Deprecated
   public abstract void placeShips();
 
   public abstract Coordinate getNextGuess();
@@ -250,6 +262,19 @@ public abstract class Player implements Resettable {
     this.numRemainingShips = NUM_STARTING_SHIPS;
     this.playerGrid = new Grid();
     this.ships = new HashMap<Integer, Ship>(NUM_STARTING_SHIPS);
+  }
+
+  /**
+   * Simple Pair class implementation to return a Coordinate and Orientation
+   */
+  public static class CoordOrt {
+    public Coordinate coordinate;
+    public Orientation orientation;
+
+    public CoordOrt(Coordinate coord, Orientation ort) {
+      this.coordinate = coord;
+      this.orientation = ort;
+    }
   }
 
 }
