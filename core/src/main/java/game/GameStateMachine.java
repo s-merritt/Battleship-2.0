@@ -426,5 +426,14 @@ public class GameStateMachine implements Runnable, Resettable {
     public GSEnd(GameStateMachine gsm) {
       super(gsm);
     }
+
+    @Override
+    public GameStateLabel onEntry() {
+      super.onEntry();
+
+      logger.debug("Entered END state. Raising stop flag.");
+      gsm_.raiseStopFlag();
+      return GameStateLabel.END;
+    }
   }
 }
