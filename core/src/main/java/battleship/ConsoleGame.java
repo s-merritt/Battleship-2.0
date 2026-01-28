@@ -85,7 +85,7 @@ public class ConsoleGame {
 
     GSComputerPlaceShips compPlaceShips = new GSComputerPlaceShips(gameMachine_);
     compPlaceShips.register(FuncType.ENTRY, () -> {
-      System.out.println("Now it's the computers turn to place its ships.");
+      System.out.println("Now it's the computer's turn to place its ships.");
       Timing.pause(1);
       return true;
     });
@@ -165,6 +165,7 @@ public class ConsoleGame {
       System.out.println("Here's a board with your guesses again...");
       Timing.pause(1);
       System.out.print(user_.ToStringGuesses());
+      Timing.pause(1);
       return true;
     });
     gameMachine_.registerGameState(userMove.LABEL, userMove);
@@ -203,7 +204,7 @@ public class ConsoleGame {
       }
 
       // computer should check the results to determine
-      // what it's next guess should be
+      // what its next guess should be
       computer_.analyzeResult(guess, result);
 
       Timing.pause(2);
@@ -215,6 +216,7 @@ public class ConsoleGame {
 
       System.out.println("==== Computer's Guesses ====");
       System.out.println(user_.getPlayerGrid().ToStringGuesses());
+      Timing.pause(1);
       return true;
     });
     gameMachine_.registerGameState(compMove.LABEL, compMove);
@@ -222,6 +224,7 @@ public class ConsoleGame {
     GSUserWin userWin = new GSUserWin(gameMachine_);
     userWin.register(FuncType.ENTRY, () -> {
       System.out.println("You Win!");
+      Timing.pause(1);
       return true;
     });
     gameMachine_.registerGameState(userWin.LABEL, userWin);
@@ -229,6 +232,7 @@ public class ConsoleGame {
     GSComputerWin compWin = new GSComputerWin(gameMachine_);
     compWin.register(FuncType.ENTRY, () -> {
       System.out.println("You Lost! Better luck next time.");
+      Timing.pause(1);
       return true;
     });
     gameMachine_.registerGameState(compWin.LABEL, compWin);
@@ -236,7 +240,9 @@ public class ConsoleGame {
     GSEnd end = new GSEnd(gameMachine_);
     end.register(FuncType.ENTRY, () -> {
       System.out.println("\n==== GAME OVER ====");
+      Timing.pause(1);
       System.out.println("Thanks for playing!");
+      Timing.pause(1);
       return true;
     });
     gameMachine_.registerGameState(end.LABEL, end);
