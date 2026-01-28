@@ -1,14 +1,21 @@
 import java.util.ArrayList;
-import java.util.Date;
-import java.util.Timer;
-import java.util.TimerTask;
 
 import exceptions.LocationAlreadyGuessedException;
+import exceptions.LocationAlreadyOccupiedException;
 import exceptions.LocationOutOfBoundsException;
+import game.GameStateMachine;
+import game.GameStateMachine.GSComputerMove;
+import game.GameStateMachine.GSComputerPlaceShips;
+import game.GameStateMachine.GSComputerWin;
+import game.GameStateMachine.GSEnd;
+import game.GameStateMachine.GSStart;
+import game.GameStateMachine.GSUserMove;
+import game.GameStateMachine.GSUserPlaceShips;
+import game.GameStateMachine.GSUserWin;
+import game.GameStateMachine.GameState.FuncType;
 import objects.Coordinate;
 import objects.Grid;
 import objects.Location;
-import objects.Player;
 import objects.Ship;
 import objects.Location.Status;
 import objects.computers.Computer;
@@ -22,7 +29,6 @@ import javafx.event.EventHandler;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
-import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.Menu;
 import javafx.scene.control.MenuBar;
@@ -51,8 +57,6 @@ public class GameStage extends Stage {
     END
   };
 
-  private GameState currentState;
-
   public final int STAGE_WIDTH = 1400;
 
   public final int STAGE_HEIGHT = 800;
@@ -67,9 +71,7 @@ public class GameStage extends Stage {
 
   private Label msgToUser;
 
-  private Timer gameWatcher;
-
-  private int curShipToPlace = 0;
+  private GameStateMachine gsm_;
 
   private static final Logger logger = LogManager.getLogger(GameState.class);
 
@@ -82,8 +84,6 @@ public class GameStage extends Stage {
 
     this.user = new ConsoleUser();
     this.computer = new HunterComputer();
-
-    this.currentState = GameState.START;
 
     // add player's grid
     Label playerLbl = new Label("Player Grid");
@@ -112,18 +112,6 @@ public class GameStage extends Stage {
     this.msgToUser = new Label();
     msgToUser.setFont(new Font(20));
 
-    Button placeShipsBtn = new Button("Start Placing Ships");
-    placeShipsBtn.setOnAction(new EventHandler<ActionEvent>() {
-      @Override
-      public void handle(ActionEvent e) {
-        msgToUser.setText("Time to place ships");
-        placeShipsBtn.setVisible(false);
-        currentState = GameState.USER_PLACE_SHIPS;
-      }
-    });
-    HBox btnBox = new HBox(placeShipsBtn);
-    btnBox.setAlignment(Pos.CENTER);
-
     // Create MenuBar at top of window
     MenuBar menuBar = createMenuBar();
 
@@ -132,12 +120,12 @@ public class GameStage extends Stage {
     textBox.setAlignment(Pos.CENTER);
 
     // put it all together and set the Scene
-    VBox fullVBox = new VBox(menuBar, gridHBox, btnBox, textBox);
+    VBox fullVBox = new VBox(menuBar, gridHBox, textBox);
     Scene scene = new Scene(fullVBox, STAGE_WIDTH, STAGE_HEIGHT);
     this.setScene(scene);
 
-    this.gameWatcher = new Timer("Game Watcher");
-    startWatcher();
+    initGSM();
+    gsm_.run();
 
     // perform any cleanup when we close out this window
     this.setOnCloseRequest(event -> {
@@ -148,21 +136,252 @@ public class GameStage extends Stage {
   }
 
   public void cleanup() {
-    logger.debug("Stopping GameWatcher...");
-    gameWatcher.cancel();
+    logger.debug("Stopping GameStateMachine...");
+    gsm_.raiseStopFlag();
   }
 
-  public void startWatcher() {
-    logger.debug("Starting GameWatcher...");
+  public void initGSM() {
+    gsm_ = new GameStateMachine(user, computer);
 
-    gameWatcher.scheduleAtFixedRate(new TimerTask() {
-      @Override
-      public void run() {
-        logger.trace("checking...");
-        checkGrid();
+    GSStart start = new GSStart(gsm_);
+    start.register(FuncType.ENTRY, () -> {
+      updateMsgToUser("Welcome to Battleship!");
+      return true;
+    });
+    gsm_.registerGameState(start.LABEL, start);
+
+    GSUserPlaceShips userPlaceShips = new GSUserPlaceShips(gsm_);
+    userPlaceShips.register(FuncType.ENTRY, () -> {
+      // TODO need to add some kind of delay to give GUI time to show this message
+      // before moving on. Timing.pause(...) isn't working
+      updateMsgToUser("Time to place your ships");
+      return true;
+    });
+    userPlaceShips.register(FuncType.LOOP, () -> {
+      ArrayList<LocationSquare> playerSelected = this.playerGrid.getSelected();
+      ArrayList<LocationSquare> playerSuggested = this.playerGrid.getSuggested();
+
+      logger.trace(String.format("num playerSelected: %d, num playerSuggested: %d", playerSelected.size(),
+          playerSuggested.size()));
+
+      Ship s = user.getNextUnplacedShip();
+      if (s != null) {
+        updateMsgToUser("Now placing " + s.getName() + ", which has length " + s.getLength());
+
+        if (playerSelected.size() == 1) {
+          logger.trace(playerSelected.get(0) + "\n");
+          suggestShipPlacement(playerSelected.get(0), s.getLength());
+        } else if (playerSelected.size() < 1 && playerSuggested.size() > 0) {
+          this.playerGrid.resetSuggested();
+          this.playerGrid.enableInput();
+        } else if (playerSelected.size() > 1) {
+          // must choose from suggested squares
+          // if (!suggested.contains(selected.get(1))) {
+          // // TODO can't trust that index 1 won't be the HEAD we selected....
+          // // also once selected, LS is no longer "suggested". Need to revisit this
+
+          // logger.error("invalid square selected, must choose from selected");
+          // selected.get(1).reset();
+          // selected.remove(1);
+          // } else {
+          LocationSquare head = playerSelected.get(0);
+          LocationSquare next = playerSelected.get(1);
+
+          // determine orientation based on selections
+          Ship.Orientation ort = Ship.Orientation.HORIZONTAL;
+          if (head.getCol() == next.getCol()) {
+            ort = Ship.Orientation.VERTICAL;
+          }
+
+          try {
+            this.user.placeShip(s, ort, new Coordinate(head.getRow(), head.getCol()));
+
+            logger.debug(this.user.ToStringShips());
+
+            // must call shipPlaced AFTER enableInput to enable everything
+            // except ship spaces to be selected
+            this.playerGrid.enableInput();
+            this.playerGrid.shipPlaced();
+            this.playerGrid.resetSuggested();
+            logger.info("User placed ship " + s.getName());
+            return true;
+          } catch (Exception e) {
+            logger.error("uh oh! Problem while placing ship: " + e.getMessage());
+          }
+        }
+        return false;
       }
-    }, new Date(), 500l);
+      // shouldn't happen
+      return false;
+    });
+    userPlaceShips.register(FuncType.EXIT, () -> {
+      updateMsgToUser("Done placing ships");
+      Timing.pause(1);
+      this.playerGrid.disableInput();
+      return true;
+    });
+    gsm_.registerGameState(userPlaceShips.LABEL, userPlaceShips);
 
+    GSComputerPlaceShips compPlaceShips = new GSComputerPlaceShips(
+        gsm_);
+    compPlaceShips.register(FuncType.ENTRY, () -> {
+      updateMsgToUser("Time for the computer to place its ships");
+      return true;
+    });
+    compPlaceShips.register(FuncType.LOOP, () -> {
+      Ship s = computer.getNextUnplacedShip();
+      if (s != null) {
+        // try to place ship. On fail we try again in the next loop
+        final var co = computer.getNextShipLocation();
+        try {
+          computer.placeShip(s, co.orientation, co.coordinate);
+        } catch (LocationAlreadyOccupiedException | LocationOutOfBoundsException e) {
+          return false;
+        }
+        // success!
+        return true;
+      }
+
+      // shouldn't get this far
+      return true;
+    });
+    compPlaceShips.register(FuncType.EXIT, () -> {
+      updateMsgToUser("Computer finished placing their ships!");
+      Timing.pause(1);
+      return true;
+    });
+    gsm_.registerGameState(compPlaceShips.LABEL, compPlaceShips);
+
+    GSUserMove userMove = new GSUserMove(gsm_);
+    userMove.register(FuncType.ENTRY, () -> {
+      updateMsgToUser("Your turn to guess!");
+      Timing.pause(1);
+      return true;
+    });
+    userMove.register(FuncType.LOOP, () -> {
+      updateMsgToUser("Make a guess on the Opponent's grid...");
+      computerGrid.enableInput();
+
+      ArrayList<LocationSquare> oppSelected = this.computerGrid.getSelected();
+
+      logger.trace(String.format("num oppSelected: %d", oppSelected.size()));
+
+      if (oppSelected.size() == 1) {
+        LocationSquare ls = oppSelected.get(0);
+        Coordinate c = new Coordinate(ls.getRow(), ls.getCol());
+        updateMsgToUser("You guessed: " + c);
+        Timing.pause(1);
+        try {
+          Location.Status result = this.computer.receiveGuess(c);
+          this.user.updateGuessGrid(c, result);
+          this.computerGrid.madeGuess(c, result);
+          logger.debug(this.user.ToStringGuesses());
+
+          boolean wasHit = false;
+          if (result == Status.HIT) {
+            wasHit = true;
+            user.incrementHits();
+            updateMsgToUser("That was a HIT! You get to go again.");
+          } else if (result == Status.MISS) {
+            user.incrementMisses();
+            updateMsgToUser("That was a MISS...");
+          }
+          Timing.pause(1);
+          return wasHit;
+        } catch (LocationOutOfBoundsException loobe) {
+          logger.error("uh oh! " + loobe.getMessage());
+        } catch (LocationAlreadyGuessedException lage) {
+          logger.error("uh oh! " + lage.getMessage());
+        }
+      }
+      // must return true so GSM keeps it as user's turn
+      return true;
+    });
+    userMove.register(FuncType.EXIT, () -> {
+      updateMsgToUser("Your turn is over.");
+      Timing.pause(1);
+      return true;
+    });
+    gsm_.registerGameState(userMove.LABEL, userMove);
+
+    GSComputerMove compMove = new GSComputerMove(gsm_);
+    compMove.register(FuncType.ENTRY, () -> {
+      updateMsgToUser("Now it's the computer's turn.");
+      this.computerGrid.disableInput();
+      Timing.pause(1);
+      return true;
+    });
+    compMove.register(FuncType.LOOP, () -> {
+      boolean madeHit = false;
+      Coordinate guess = null;
+      Status result;
+      while (true) {
+        try {
+          guess = computer.getNextGuess();
+          result = user.receiveGuess(guess);
+          computer.updateGuessGrid(guess, result);
+          this.playerGrid.madeGuess();
+          break;
+        } catch (Exception e) {
+          // do nothing
+        }
+      }
+      updateMsgToUser("Computer guessed: " + guess);
+      Timing.pause(1);
+
+      if (result == Status.HIT) {
+        updateMsgToUser("That was a HIT!");
+        computer.incrementHits();
+        madeHit = true;
+      } else {
+        updateMsgToUser("That was a MISS...");
+        computer.incrementMisses();
+        madeHit = false;
+      }
+
+      // computer should check the results to determine
+      // what its next guess should be
+      computer.analyzeResult(guess, result);
+
+      Timing.pause(1);
+      return madeHit;
+    });
+    compMove.register(FuncType.EXIT, () -> {
+      updateMsgToUser("The computer's turn is over");
+      Timing.pause(1);
+
+      logger.trace("==== Computer's Guesses ====");
+      logger.trace(user.getPlayerGrid().ToStringGuesses());
+      return true;
+    });
+
+    gsm_.registerGameState(compMove.LABEL, compMove);
+
+    GSUserWin userWin = new GSUserWin(gsm_);
+    userWin.register(FuncType.ENTRY, () -> {
+      updateMsgToUser("You Win!");
+      Timing.pause(1);
+      return true;
+    });
+    gsm_.registerGameState(userWin.LABEL, userWin);
+
+    GSComputerWin compWin = new GSComputerWin(gsm_);
+    compWin.register(FuncType.ENTRY, () -> {
+      updateMsgToUser("You Lost! Better luck next time.");
+      Timing.pause(1);
+      return true;
+    });
+    gsm_.registerGameState(compWin.LABEL, compWin);
+
+    GSEnd end = new GSEnd(gsm_);
+    end.register(FuncType.ENTRY, () -> {
+      updateMsgToUser("GAME OVER");
+      Timing.pause(1);
+      updateMsgToUser("Thanks for playing!");
+      Timing.pause(1);
+      return true;
+    });
+    gsm_.registerGameState(end.LABEL, end);
   }
 
   public MenuBar createMenuBar() {
@@ -193,188 +412,6 @@ public class GameStage extends Stage {
 
     menuBar.getMenus().addAll(sysMenu, debugMenu);
     return menuBar;
-  }
-
-  public void checkGrid() {
-    ArrayList<LocationSquare> playerSelected = this.playerGrid.getSelected();
-    ArrayList<LocationSquare> playerSuggested = this.playerGrid.getSuggested();
-    ArrayList<LocationSquare> oppSelected = this.computerGrid.getSelected();
-
-    switch (this.currentState) {
-      case START:
-        break;
-      case USER_PLACE_SHIPS:
-        // have we placed all of our ships?
-        if (curShipToPlace >= ConsoleUser.NUM_STARTING_SHIPS) {
-          logger.info("All ships placed! Now it's the computer's turn");
-          this.currentState = GameState.COMPUTER_PLACE_SHIPS;
-          updateMsgToUser("All ships placed! Now it's the computer's turn");
-
-          // user shouldn't be touching their own grid at this point
-          this.playerGrid.disableInput();
-
-          return;
-        }
-        updateMsgToUser("Now placing " + Player.SHIP_NAMES[curShipToPlace] + "; It's length is "
-            + Player.SHIP_LENGTHS[curShipToPlace]);
-
-        if (playerSelected.size() == 1) {
-          logger.trace(playerSelected.get(0) + "\n");
-          suggestShipPlacement(playerSelected.get(0), Player.SHIP_LENGTHS[curShipToPlace]);
-        } else if (playerSelected.size() < 1 && playerSuggested.size() > 0) {
-          this.playerGrid.resetSuggested();
-          this.playerGrid.enableInput();
-        } else if (playerSelected.size() > 1) {
-          // must choose from suggested squares
-          // if (!suggested.contains(selected.get(1))) {
-          // // TODO can't trust that index 1 won't be the HEAD we selected....
-          // // also once selected, LS is no longer "suggested". Need to revisit this
-
-          // logger.error("invalid square selected, must choose from selected");
-          // selected.get(1).reset();
-          // selected.remove(1);
-          // } else {
-          LocationSquare head = playerSelected.get(0);
-          LocationSquare next = playerSelected.get(1);
-
-          // determine orientation based on selections
-          Ship.Orientation ort = Ship.Orientation.HORIZONTAL;
-          if (head.getCol() == next.getCol()) {
-            ort = Ship.Orientation.VERTICAL;
-          }
-
-          try {
-            this.user.createAndPlaceShip(ConsoleUser.SHIP_LENGTHS[curShipToPlace],
-                ConsoleUser.SHIP_NAMES[curShipToPlace], ort,
-                new Coordinate(head.getRow(), head.getCol()));
-
-            logger.debug(this.user.ToStringShips());
-
-            // must call shipPlaced AFTER enableInput to enable everything
-            // except ship spaces to be selected
-            this.playerGrid.enableInput();
-            this.playerGrid.shipPlaced();
-            this.playerGrid.resetSuggested();
-            curShipToPlace++;
-            logger.info("ship placed!");
-          } catch (Exception e) {
-            logger.error("uh oh! " + e.getMessage());
-          }
-
-        }
-        break;
-      case COMPUTER_PLACE_SHIPS:
-        Timing.pause(1);
-        this.computer.placeShips();
-        logger.debug(this.computer.ToStringShips());
-        logger.info("computer placed ships!");
-        updateMsgToUser("Computer has placed their ships");
-        this.currentState = GameState.USER_MOVE;
-        Timing.pause(1);
-        updateMsgToUser("The game begins!");
-        Timing.pause(1);
-        break;
-      case COMPUTER_MOVE:
-        updateMsgToUser("Now it's the computer's turn");
-        this.computerGrid.disableInput();
-        Timing.pause(1);
-
-        try {
-          Coordinate comGuess = this.computer.getNextGuess();
-          updateMsgToUser("Computer guessed: " + comGuess);
-          Status result = this.user.receiveGuess(comGuess);
-          this.computer.updateGuessGrid(comGuess, result);
-          this.playerGrid.madeGuess();
-          logger.debug(this.user.ToStringGuesses());
-
-          Timing.pause(1);
-          switch (result) {
-            case HIT:
-              updateMsgToUser("That was a HIT!");
-              break;
-            case MISS:
-              updateMsgToUser("That was a MISS...");
-              this.currentState = GameState.USER_MOVE;
-              break;
-            case UNGUESSED:
-              // shouldn't be possible
-              break;
-            default:
-              break;
-
-          }
-          Timing.pause(1);
-        } catch (LocationOutOfBoundsException loobe) {
-          logger.error("uh oh! " + loobe.getMessage());
-        } catch (LocationAlreadyGuessedException lage) {
-          logger.error("uh oh! " + lage.getMessage());
-        }
-
-        if (user.getNumRemainingShips() == 0) {
-          this.currentState = GameState.COMPUTER_WIN;
-        }
-
-        break;
-      case USER_MOVE:
-        updateMsgToUser("Make a guess on the Opponent's grid...");
-        computerGrid.enableInput();
-        if (oppSelected.size() == 1) {
-          LocationSquare ls = oppSelected.get(0);
-          Coordinate c = new Coordinate(ls.getRow(), ls.getCol());
-          updateMsgToUser("You guessed: " + c);
-          Timing.pause(1);
-          try {
-            Location.Status result = this.computer.receiveGuess(c);
-            this.user.updateGuessGrid(c, result);
-            this.computerGrid.madeGuess(c, result);
-            logger.debug(this.user.ToStringGuesses());
-
-            switch (result) {
-              case HIT:
-                updateMsgToUser("That was a HIT!");
-                break;
-              case MISS:
-                updateMsgToUser("That was a MISS...");
-                this.currentState = GameState.COMPUTER_MOVE;
-                break;
-              case UNGUESSED:
-                // shouldn't be possible
-                break;
-              default:
-                break;
-
-            }
-            Timing.pause(1);
-
-          } catch (LocationOutOfBoundsException loobe) {
-            logger.error("uh oh! " + loobe.getMessage());
-          } catch (LocationAlreadyGuessedException lage) {
-            logger.error("uh oh! " + lage.getMessage());
-          }
-
-          if (computer.getNumRemainingShips() == 0) {
-            this.currentState = GameState.USER_WIN;
-          }
-
-        }
-        break;
-      case USER_WIN:
-        updateMsgToUser("You win!");
-        Timing.pause(1);
-        this.currentState = GameState.END;
-        break;
-      case COMPUTER_WIN:
-        updateMsgToUser("You lost!");
-        Timing.pause(1);
-        this.currentState = GameState.END;
-        break;
-      case END:
-        updateMsgToUser("GAME OVER");
-        break;
-      default:
-        break;
-
-    }
   }
 
   public void updateMsgToUser(String msg) {

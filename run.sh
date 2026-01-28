@@ -6,5 +6,10 @@
 #java -cp core/target/core*.jar battleship.Game
 
 # with maven exec
-cd core/
-mvn compile exec:java -Dexec.mainClass="battleship.ConsoleGame"
+# console game
+# cd core/
+# mvn compile exec:java -Dexec.mainClass="battleship.ConsoleGame"
+
+# gui game
+cd gui/
+mvn compile exec:java -Dexec.mainClass="AppMain"
