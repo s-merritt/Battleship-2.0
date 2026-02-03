@@ -32,7 +32,7 @@ public class GameStateMachine implements Runnable, Resettable {
 
   private static final Logger logger = LogManager.getLogger(GameStateMachine.class);
 
-  private final Timer timer_ = new Timer();
+  private final Timer timer_ = new Timer("GameStateMachine");
 
   private static final long UPDATE_RATE = 500l;
 
