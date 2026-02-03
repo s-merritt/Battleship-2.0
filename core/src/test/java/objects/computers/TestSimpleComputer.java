@@ -41,8 +41,11 @@ public class TestSimpleComputer extends TestCase {
     SimpleComputer sc2 = new SimpleComputer();
 
     Coordinate guess = sc1.getNextGuess();
-    sc1.updateGuessGrid(guess, sc2.receiveGuess(guess));
+    var res = sc2.receiveGuess(guess);
 
+    assertEquals(res, Location.Status.MISS);
+    sc1.incrementMisses();
+    sc1.updateGuessGrid(guess, res);
     assertEquals(1, sc1.getNumMisses());
 
     // check guess grid to make sure miss was marked

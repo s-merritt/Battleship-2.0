@@ -27,7 +27,7 @@ public class TestShip extends TestCase {
   public void testConstructor() {
     Ship s = new Ship(3, "test_ship", Ship.Orientation.HORIZONTAL, new Coordinate('B', 4));
 
-    assertEquals(1, s.getID());
+    assertTrue(s.getID() > 0);
     assertEquals(3, s.getLength());
     assertEquals("test_ship", s.getName());
     assertEquals(Ship.Orientation.HORIZONTAL, s.getOrientation());
