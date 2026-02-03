@@ -3,6 +3,7 @@ package objects;
 import junit.framework.Test;
 import junit.framework.TestCase;
 import junit.framework.TestSuite;
+import objects.users.ConsoleUser;
 
 /**
  * Unit tests for objects.Player
@@ -25,7 +26,7 @@ public class TestUser extends TestCase {
   }
 
   public void testConstructor() {
-    User u = new User();
+    ConsoleUser u = new ConsoleUser();
     assertNotNull(u);
   }
 

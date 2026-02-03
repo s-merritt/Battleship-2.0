@@ -1,18 +1,60 @@
-package objects;
+package objects.users;
 
 import java.util.Scanner;
 
-import exceptions.LocationAlreadyGuessedException;
 import exceptions.LocationAlreadyOccupiedException;
 import exceptions.LocationOutOfBoundsException;
+import objects.Coordinate;
+import objects.Grid;
+import objects.Player;
 import objects.Ship.Orientation;
 import util.Timing;
 
-public class User extends Player {
+public class ConsoleUser extends User {
   public static final Scanner IN = new Scanner(System.in);
 
-  public User() {
+  public ConsoleUser() {
     super();
+  }
+
+  @Override
+  public CoordOrt getNextShipLocation() {
+    boolean valid = false;
+    Coordinate head = new Coordinate(-1, -1);
+    while (!valid) {
+      System.out.println("Enter a coordinate (e.g. A1 or a1)");
+      String raw_coord = ConsoleUser.IN.next();
+
+      head = parseRawCoordinate(raw_coord.toUpperCase());
+
+      if (head != null) {
+        valid = true;
+      } else {
+        System.out.println("Please try again");
+      }
+    }
+
+    valid = false;
+    Orientation orientation = Orientation.HORIZONTAL;
+    ConsoleUser.IN.nextLine(); // eat up new line character
+    while (!valid) {
+      System.out.println("Now enter an orientation: v (for vertical) or h (for horizontal)");
+
+      String orien_input = ConsoleUser.IN.next();
+
+      if (orien_input.equals("v")) {
+        orientation = Orientation.VERTICAL;
+        valid = true;
+      } else if (orien_input.equals("h")) {
+        orientation = Orientation.HORIZONTAL;
+        valid = true;
+      } else {
+        System.out.println("Invalid orientation, please try again");
+      }
+    }
+
+    // if we got this far, success!
+    return new CoordOrt(head, orientation);
   }
 
   @Override
@@ -38,7 +80,7 @@ public class User extends Player {
       Coordinate head = new Coordinate(-1, -1);
       while (!valid) {
         System.out.println("Enter a coordinate (e.g. A1 or a1)");
-        String raw_coord = User.IN.next();
+        String raw_coord = ConsoleUser.IN.next();
 
         head = parseRawCoordinate(raw_coord.toUpperCase());
 
@@ -50,18 +92,18 @@ public class User extends Player {
       }
 
       valid = false;
-      Ship.Orientation orientation = Orientation.HORIZONTAL;
-      User.IN.nextLine(); // eat up new line character
+      Orientation orientation = Orientation.HORIZONTAL;
+      ConsoleUser.IN.nextLine(); // eat up new line character
       while (!valid) {
         System.out.println("Now enter an orientation: v (for vertical) or h (for horizontal)");
 
-        String orien_input = User.IN.next();
+        String orien_input = ConsoleUser.IN.next();
 
         if (orien_input.equals("v")) {
-          orientation = Ship.Orientation.VERTICAL;
+          orientation = Orientation.VERTICAL;
           valid = true;
         } else if (orien_input.equals("h")) {
-          orientation = Ship.Orientation.HORIZONTAL;
+          orientation = Orientation.HORIZONTAL;
           valid = true;
         } else {
           System.out.println("Invalid orientation, please try again");
@@ -83,6 +125,24 @@ public class User extends Player {
 
   }
 
+  @Override
+  public Coordinate getNextGuess() {
+    Coordinate guess = null;
+    while (true) {
+      System.out.println("Enter a coordinate (e.g. A1 or a1)");
+      String raw_coord = ConsoleUser.IN.next();
+
+      guess = parseRawCoordinate(raw_coord.toUpperCase());
+
+      if (guess == null) {
+        System.out.println("Please try again");
+        Timing.pause(1);
+      } else
+        break;
+    }
+    return guess;
+  }
+
   public Coordinate parseRawCoordinate(String raw_coord) {
     // max string size would be 3 characters (e.g. A10)
     if (raw_coord.length() > 3) {
@@ -101,7 +161,7 @@ public class User extends Player {
     try {
       row = Integer.parseInt(raw_row);
     } catch (NumberFormatException e) {
-      System.out.println("Invalid Coordiante, given row is not an integer!");
+      System.out.println("Invalid Coordinate, given row is not an integer!");
       return null;
     }
 
@@ -115,50 +175,4 @@ public class User extends Player {
     }
   }
 
-  public boolean GetUserGuess() {
-    Coordinate coord = new Coordinate(-1, -1);
-    Location.Status status = Location.Status.UNGUESSED;
-    while (true) {
-      System.out.println("Enter a coordinate (e.g. A1 or a1)");
-      String raw_coord = User.IN.next();
-
-      coord = parseRawCoordinate(raw_coord.toUpperCase());
-
-      if (coord == null) {
-        System.out.println("Please try again");
-        Timing.pause(1);
-        continue;
-      }
-
-      try {
-        status = this.makeGuess(coord);
-        break;
-      } catch (LocationOutOfBoundsException e) {
-        System.out.println("That coordinate is out of bounds! Try again...");
-        Timing.pause(1);
-        continue;
-      } catch (LocationAlreadyGuessedException e) {
-        System.out.println("You already guessed that coordiante! Try again...");
-        Timing.pause(1);
-        continue;
-      }
-    }
-    boolean wasHit = false;
-    if (status == Location.Status.HIT) {
-      wasHit = true;
-      System.out.println("HIT, you get to go again!");
-    } else if (status == Location.Status.MISS) {
-      System.out.println("MISS, your turn is over...");
-    } else {
-      // error
-      System.out.println("Something went wrong!");
-      System.exit(1);
-    }
-    Timing.pause(1);
-    System.out.println("Here's a board with your guesses again...");
-    Timing.pause(1);
-    System.out.print(this.ToStringGuesses());
-
-    return wasHit;
-  }
 }

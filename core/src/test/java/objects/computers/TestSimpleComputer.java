@@ -5,7 +5,7 @@ import exceptions.LocationOutOfBoundsException;
 import junit.framework.Test;
 import junit.framework.TestCase;
 import junit.framework.TestSuite;
-
+import objects.Coordinate;
 import objects.Location;
 
 /**
@@ -37,15 +37,20 @@ public class TestSimpleComputer extends TestCase {
   }
 
   public void testMakeGuess() throws LocationAlreadyGuessedException, LocationOutOfBoundsException {
-    SimpleComputer sc = new SimpleComputer();
-    sc.setOpponentPlayer(new SimpleComputer());
+    SimpleComputer sc1 = new SimpleComputer();
+    SimpleComputer sc2 = new SimpleComputer();
 
-    sc.makeGuess();
-    assertEquals(1, sc.getNumMisses());
+    Coordinate guess = sc1.getNextGuess();
+    var res = sc2.receiveGuess(guess);
 
-    // check opponent Player's Grid for a miss
+    assertEquals(res, Location.Status.MISS);
+    sc1.incrementMisses();
+    sc1.updateGuessGrid(guess, res);
+    assertEquals(1, sc1.getNumMisses());
+
+    // check guess grid to make sure miss was marked
     int num_misses_found = 0;
-    for (Location[] row : sc.getOpponentPlayer().getPlayerGrid().data())
+    for (Location[] row : sc1.getGuessGrid().data())
       for (Location l : row)
         if (l.getStatus() == Location.Status.MISS)
           num_misses_found++;

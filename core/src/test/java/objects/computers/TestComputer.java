@@ -50,8 +50,8 @@ public class TestComputer extends TestCase {
   public void testNextGuess() {
     Computer c = new SimpleComputer();
 
-    // with no guesses, should return null
-    assertNull(c.getNextGuess());
+    // with no guesses, it should be random
+    assertNotNull(c.getNextGuess());
 
     c.addGuess(new Coordinate('A', 1));
     c.addGuess(new Coordinate('B', 2));

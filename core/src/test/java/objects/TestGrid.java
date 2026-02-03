@@ -44,7 +44,7 @@ public class TestGrid extends TestCase {
         Grid g = new Grid();
         assertEquals(0, g.getNumShips());
 
-        Ship s = new Ship(1, 2, "test_ship", Ship.Orientation.VERTICAL, new Coordinate(0, 0));
+        Ship s = new Ship(2, "test_ship", Ship.Orientation.VERTICAL, new Coordinate(0, 0));
         g.setShip(s);
 
         assertEquals(1, g.getNumShips());
@@ -66,7 +66,7 @@ public class TestGrid extends TestCase {
         Grid g = new Grid();
 
         // with this definition, we expect the ship to occupy A1 and A2 on the grid
-        Ship s = new Ship(1, 2, "test_ship", Ship.Orientation.VERTICAL, new Coordinate(0, 0));
+        Ship s = new Ship(2, "test_ship", Ship.Orientation.VERTICAL, new Coordinate(0, 0));
 
         g.setShip(s);
 
@@ -90,7 +90,7 @@ public class TestGrid extends TestCase {
         Grid g = new Grid();
         // test horizontal ship first
         // out of bounds
-        Ship s = new Ship(1, 5, "OoB_ship", Ship.Orientation.HORIZONTAL, new Coordinate('J', 1));
+        Ship s = new Ship(5, "OoB_ship", Ship.Orientation.HORIZONTAL, new Coordinate('J', 1));
         try {
             g.setShip(s);
 
@@ -104,8 +104,8 @@ public class TestGrid extends TestCase {
         g.Reset();
 
         // location already occupied
-        Ship s1 = new Ship(1, 5, "valid_ship", Ship.Orientation.HORIZONTAL, new Coordinate('C', 4));
-        Ship s2 = new Ship(2, 3, "overlap_ship", Ship.Orientation.HORIZONTAL, new Coordinate('B', 4));
+        Ship s1 = new Ship(5, "valid_ship", Ship.Orientation.HORIZONTAL, new Coordinate('C', 4));
+        Ship s2 = new Ship(3, "overlap_ship", Ship.Orientation.HORIZONTAL, new Coordinate('B', 4));
 
         g.setShip(s1);
 
@@ -123,7 +123,7 @@ public class TestGrid extends TestCase {
 
         // test with vertical ships
         // out of bounds
-        s = new Ship(1, 5, "OoB_ship", Ship.Orientation.VERTICAL, new Coordinate('B', 10));
+        s = new Ship(5, "OoB_ship", Ship.Orientation.VERTICAL, new Coordinate('B', 10));
         try {
             g.setShip(s);
 
@@ -137,8 +137,8 @@ public class TestGrid extends TestCase {
         g.Reset();
 
         // location already occupied
-        s1 = new Ship(1, 5, "valid_ship", Ship.Orientation.VERTICAL, new Coordinate('C', 4));
-        s2 = new Ship(2, 3, "overlap_ship", Ship.Orientation.VERTICAL, new Coordinate('C', 2));
+        s1 = new Ship(5, "valid_ship", Ship.Orientation.VERTICAL, new Coordinate('C', 4));
+        s2 = new Ship(3, "overlap_ship", Ship.Orientation.VERTICAL, new Coordinate('C', 2));
 
         g.setShip(s1);
 
@@ -156,7 +156,7 @@ public class TestGrid extends TestCase {
 
     public void testCheckLocationSuccess() throws Exception {
         Grid g = new Grid();
-        Ship s = new Ship(1, 2, "test_ship", Ship.Orientation.VERTICAL, new Coordinate(0, 0));
+        Ship s = new Ship(2, "test_ship", Ship.Orientation.VERTICAL, new Coordinate(0, 0));
 
         g.setShip(s);
 
@@ -165,7 +165,7 @@ public class TestGrid extends TestCase {
 
     public void testCheckLocationFailure() throws Exception {
         Grid g = new Grid();
-        Ship s = new Ship(1, 2, "test_ship", Ship.Orientation.VERTICAL, new Coordinate(0, 0));
+        Ship s = new Ship(2, "test_ship", Ship.Orientation.VERTICAL, new Coordinate(0, 0));
 
         g.setShip(s);
 
@@ -193,7 +193,7 @@ public class TestGrid extends TestCase {
 
     public void testPeekLocationSuccess() throws Exception {
         Grid g = new Grid();
-        Ship s = new Ship(1, 2, "test_ship", Ship.Orientation.VERTICAL, new Coordinate(0, 0));
+        Ship s = new Ship(2, "test_ship", Ship.Orientation.VERTICAL, new Coordinate(0, 0));
 
         g.setShip(s);
 
@@ -202,7 +202,7 @@ public class TestGrid extends TestCase {
 
     public void testPeekLocationFailure() throws Exception {
         Grid g = new Grid();
-        Ship s = new Ship(1, 2, "test_ship", Ship.Orientation.VERTICAL, new Coordinate(0, 0));
+        Ship s = new Ship(2, "test_ship", Ship.Orientation.VERTICAL, new Coordinate(0, 0));
 
         g.setShip(s);
 
@@ -250,7 +250,7 @@ public class TestGrid extends TestCase {
     public void testReset() throws Exception {
         Grid g = new Grid();
 
-        Ship s = new Ship(1, 2, "test_ship", Ship.Orientation.VERTICAL, new Coordinate(0, 0));
+        Ship s = new Ship(2, "test_ship", Ship.Orientation.VERTICAL, new Coordinate(0, 0));
         Coordinate c1 = new Coordinate('G', 7);
         Coordinate c2 = new Coordinate('A', 1);
 
@@ -273,7 +273,7 @@ public class TestGrid extends TestCase {
     public void testGuessesDisplay()
             throws LocationAlreadyOccupiedException, LocationOutOfBoundsException, LocationAlreadyGuessedException {
         Grid g = new Grid();
-        Ship s = new Ship(1, 2, "test_ship", Ship.Orientation.VERTICAL, new Coordinate(0, 0));
+        Ship s = new Ship(2, "test_ship", Ship.Orientation.VERTICAL, new Coordinate(0, 0));
         g.setShip(s);
 
         g.checkLocationForShip(new Coordinate('A', 4)); // MISS
@@ -306,7 +306,7 @@ public class TestGrid extends TestCase {
     public void testShipsDisplay()
             throws LocationAlreadyGuessedException, LocationAlreadyOccupiedException, LocationOutOfBoundsException {
         Grid g = new Grid();
-        Ship s = new Ship(1, 2, "test_ship", Ship.Orientation.VERTICAL, new Coordinate(0, 0));
+        Ship s = new Ship(2, "test_ship", Ship.Orientation.VERTICAL, new Coordinate(0, 0));
         g.setShip(s);
 
         String actualOut = g.ToStringShips();

@@ -38,49 +38,20 @@ public class HunterComputer extends Computer {
    * @throws LocationAlreadyGuessedException
    */
   @Override
-  public ComputerGuess makeGuess() throws LocationOutOfBoundsException, LocationAlreadyGuessedException {
-    Coordinate nextGuess;
-    if (hasGuesses()) { // get a guess if it already has one
-      nextGuess = getNextGuess();
-    } else { // make a new guess (random)
-      nextGuess = makeNewGuess();
-    }
-
-    System.out.println("computer's guess: " + nextGuess.toString());
-
-    Location.Status result = makeGuess(nextGuess);
-
+  public void analyzeResult(Coordinate guess, Location.Status result) {
     if (result == Location.Status.HIT) {
       // if new hit is next to previous hit, we know the direction of the ship and can
       // narrow down our search for the next Coordinate that has a Ship
       if (prevHit != null) {
-        this.attackDirection = translateDirection(nextGuess.neighbors(prevHit));
+        this.attackDirection = translateDirection(guess.neighbors(prevHit));
         this.trimGuesses();
         // System.out.println("attack dir: " + this.attackDirection); TODO debug
       }
 
       // save surrounding points in order to search around that spot
-      this.LookAround(nextGuess);
-      this.prevHit = nextGuess;
+      this.LookAround(guess);
+      this.prevHit = guess;
     }
-
-    return new ComputerGuess(nextGuess, result);
-  }
-
-  /**
-   * Overrides function from Computer class
-   * 
-   * Generates a new guess randomly
-   * 
-   * @return generated Coordinate
-   */
-  @Override
-  public Coordinate makeNewGuess() {
-    // random guess on the grid
-    int row = rand.nextInt(10);
-    int col = rand.nextInt(10);
-
-    return new Coordinate(row, col);
   }
 
   /**
@@ -91,7 +62,7 @@ public class HunterComputer extends Computer {
    * @param c Coordinate to search around
    * @param p Opponent
    */
-  public void LookAround(Coordinate c) {
+  private void LookAround(Coordinate c) {
     char gameCol = c.getGameCol();
     int gameRow = c.getGameRow();
 
@@ -119,7 +90,7 @@ public class HunterComputer extends Computer {
     for (Coordinate coord : temp) {
       // check if the Coordinate will be a valid guess, remove it if it is not
       try {
-        this.opponent.getPlayerGrid().PeekLocation(coord);
+        this.guessGrid.PeekLocation(coord);
 
         // if passed through try-catch, must be valid coordiante
         this.nextGuesses.push(coord);
@@ -144,7 +115,7 @@ public class HunterComputer extends Computer {
     }
   }
 
-  public void trimGuesses() {
+  private void trimGuesses() {
     if (attackDirection == AttackDirection.UNSET)
       return;
 
@@ -164,7 +135,7 @@ public class HunterComputer extends Computer {
     return this.prevHit;
   }
 
-  public AttackDirection translateDirection(Coordinate.NeighboringDirection dir) {
+  private AttackDirection translateDirection(Coordinate.NeighboringDirection dir) {
     switch (dir) {
       case VERTICAL:
         return AttackDirection.VERTICAL;

@@ -7,6 +7,7 @@ import exceptions.LocationAlreadyGuessedException;
 import exceptions.LocationAlreadyOccupiedException;
 import exceptions.LocationOutOfBoundsException;
 import interfaces.Resettable;
+import objects.Ship.Orientation;
 
 /**
  * Abstract Player class, contains important player data for the game
@@ -49,19 +50,14 @@ public abstract class Player implements Resettable {
   private Grid playerGrid;
 
   /**
-   * latest id for new ships
-   */
-  private Integer shipID = 0;
-
-  /**
    * array of player ships
    */
   private Map<Integer, Ship> ships;
 
   /**
-   * Opponent of this Player
+   * Grid to track the results of guesses made by Player
    */
-  protected Player opponent;
+  protected Grid guessGrid;
 
   /**
    * default constructor
@@ -69,18 +65,51 @@ public abstract class Player implements Resettable {
   public Player() {
     this.playerGrid = new Grid();
     this.ships = new HashMap<Integer, Ship>(NUM_STARTING_SHIPS);
+    this.guessGrid = new Grid();
     // each ship will get initialized later
   }
 
-  public void createAndPlaceShip(int length, String name, Ship.Orientation orientation, Coordinate head)
+  /**
+   * Returns the next Ship to place, or null if
+   * all ships have been placed.
+   * 
+   * @return Ship
+   */
+  public Ship getNextUnplacedShip() {
+    int idx = numShipsPlaced();
+    if (idx < SHIP_NAMES.length)
+      return new Ship(SHIP_LENGTHS[idx], SHIP_NAMES[idx]);
+    else
+      return null;
+  }
+
+  public void createAndPlaceShip(int length, String name, Orientation orientation, Coordinate head)
       throws LocationAlreadyOccupiedException, LocationOutOfBoundsException {
 
-    // create new ship and add to hasmap
-    Ship s = new Ship(++this.shipID, length, name, orientation, head);
-    this.ships.put(this.shipID, s);
+    // create new ship and add to hashmap
+    Ship s = new Ship(length, name);
 
     // attempt to place ship
-    this.playerGrid.setShip(this.ships.get(this.shipID));
+    placeShip(s, orientation, head);
+  }
+
+  public void placeShip(Ship s, Orientation ort, Coordinate head)
+      throws LocationAlreadyOccupiedException, LocationOutOfBoundsException {
+    s.setOrientation(ort);
+    s.setHead(head);
+
+    this.playerGrid.setShip(s);
+    this.ships.put(s.getID(), s);
+  }
+
+  /**
+   * Returns number of Ships this Player has placed
+   * on their grid
+   * 
+   * @return int number of Ships
+   */
+  public int numShipsPlaced() {
+    return this.ships.size();
   }
 
   /**
@@ -88,6 +117,10 @@ public abstract class Player implements Resettable {
    */
   public Grid getPlayerGrid() {
     return this.playerGrid;
+  }
+
+  public Grid getGuessGrid() {
+    return this.guessGrid;
   }
 
   /**
@@ -138,46 +171,40 @@ public abstract class Player implements Resettable {
     this.numRemainingShips--;
   }
 
-  /**
-   * opponent Player getter
-   * 
-   * @return this.opponent
-   */
-  public Player getOpponentPlayer() {
-    return this.opponent;
-  }
-
-  /**
-   * opponent Player setter
-   * 
-   * @param p the opponent Player
-   */
-  public void setOpponentPlayer(Player p) {
-    this.opponent = p;
-  }
-
-  /**
-   * Makes a guess on the opponent player's grid
-   * 
-   * @param c the coordinate of the guess being made
-   * @param p the opponent player
-   * @return Status of the Location (i.e. HIT or MISS)
-   * @throws LocationOutOfBoundsException
-   * @throws LocationAlreadyGuessedException
-   */
-  public Location.Status makeGuess(Coordinate c) throws LocationOutOfBoundsException, LocationAlreadyGuessedException {
-    int id = this.opponent.getPlayerGrid().checkLocationForShip(c);
+  public Location.Status receiveGuess(Coordinate c)
+      throws LocationAlreadyGuessedException, LocationOutOfBoundsException {
+    // receive a guessed Coordinate from the opponent
+    // check if that guess is a hit/miss on our board and return the result
+    int id = this.playerGrid.checkLocationForShip(c);
 
     if (id > 0) {
-      this.opponent.LoseShipHealth(id);
-      this.incrementHits();
-      if (this.opponent.shipWasSunk(id)) {
-        this.opponent.loseShip();
+      loseShipHealth(id);
+      if (shipWasSunk(id)) {
+        loseShip();
       }
       return Location.Status.HIT;
     } else {
-      this.incrementMisses();
       return Location.Status.MISS;
+    }
+  }
+
+  public void updateGuessGrid(Coordinate c, Location.Status status) {
+    Location l = null;
+    try {
+      l = guessGrid.at(c);
+    } catch (LocationOutOfBoundsException e) {
+      return;
+    }
+
+    switch (status) {
+      case HIT:
+        l.markHit();
+        break;
+      case MISS:
+        l.markMiss();
+        break;
+      default:
+        break;
     }
   }
 
@@ -186,7 +213,7 @@ public abstract class Player implements Resettable {
    * 
    * @param id
    */
-  public void LoseShipHealth(int id) {
+  public void loseShipHealth(int id) {
     this.ships.get(id).decrementHealth();
     ;
   }
@@ -205,7 +232,7 @@ public abstract class Player implements Resettable {
    */
   public String ToStringGuesses() {
     String str = " ===== Your Guesses =====\n";
-    str += this.opponent.getPlayerGrid().ToStringGuesses();
+    str += this.guessGrid.ToStringGuesses();
     return str;
   }
 
@@ -218,7 +245,12 @@ public abstract class Player implements Resettable {
     return str;
   }
 
+  public abstract CoordOrt getNextShipLocation();
+
+  @Deprecated
   public abstract void placeShips();
+
+  public abstract Coordinate getNextGuess();
 
   /**
    * Resets the Player's data to what it would be at the start of the game
@@ -230,7 +262,19 @@ public abstract class Player implements Resettable {
     this.numRemainingShips = NUM_STARTING_SHIPS;
     this.playerGrid = new Grid();
     this.ships = new HashMap<Integer, Ship>(NUM_STARTING_SHIPS);
-    this.opponent = null;
+  }
+
+  /**
+   * Simple Pair class implementation to return a Coordinate and Orientation
+   */
+  public static class CoordOrt {
+    public Coordinate coordinate;
+    public Orientation orientation;
+
+    public CoordOrt(Coordinate coord, Orientation ort) {
+      this.coordinate = coord;
+      this.orientation = ort;
+    }
   }
 
 }
